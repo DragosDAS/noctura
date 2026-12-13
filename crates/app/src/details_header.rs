@@ -1,5 +1,5 @@
-//! Partea de sus a ferestrei de detalii: imaginea, butonul X, titlul, butoanele
-//! și cât a mai rămas din film.
+//! Partea de sus a ferestrei de detalii: imaginea, butonul X, titlul, butoanele,
+//! cât a mai rămas din film și ora la care s-ar termina (`details_ends.rs`).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
@@ -9,6 +9,7 @@ use gpui::{
 use crate::catalog::Watched;
 use crate::details::DetailsState;
 use crate::details_buttons::buttons;
+use crate::details_ends::ends_note;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
@@ -41,8 +42,18 @@ pub fn header(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
                 .child(shown_title(d.meta.as_ref(), &d.item.name)),
         )
         .child(buttons(state, cx));
-    if let Some(watched) = d.watched {
-        info = info.child(time_left(watched));
+    let ends = ends_note(state);
+    match (d.watched, ends) {
+        (Some(watched), ends) => info = info.child(time_left(watched, ends)),
+        (None, Some(ends)) => {
+            info = info.child(
+                div()
+                    .text_size(px(14.))
+                    .text_color(rgb(TEXT_MUTED))
+                    .child(ends),
+            )
+        }
+        (None, None) => {}
     }
 
     // Fereastra e mai lată decât 16:9, deci `Cover` face poza puțin mai înaltă
@@ -91,7 +102,12 @@ fn close_button(cx: &mut Context<Noctura>) -> Stateful<Div> {
         .child(icon("x", 20., TEXT))
 }
 
-fn time_left(watched: Watched) -> Div {
+/// Bara cu cât s-a văzut, cât a mai rămas și, după, ora la care s-ar termina.
+fn time_left(watched: Watched, ends: Option<String>) -> Div {
+    let text = match ends {
+        Some(ends) => format!("{} · {ends}", watched.left_in_details()),
+        None => watched.left_in_details(),
+    };
     let track = div()
         .w(px(220.))
         .h(px(4.))
@@ -111,5 +127,5 @@ fn time_left(watched: Watched) -> Div {
         .text_size(px(14.))
         .text_color(rgb(TEXT_MUTED))
         .child(track)
-        .child(watched.left_in_details())
+        .child(text)
 }

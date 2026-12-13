@@ -190,6 +190,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     // Fereastra de detalii
     ("Redă de la {}", "Putar dari {}"),
+    ("Se termină la {}", "Selesai pukul {}"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "Disimpan di disk, tidak pernah dihapus otomatis",

@@ -59,6 +59,9 @@ gilrs = "0.11"
 # Limba sistemului, ca la prima pornire Noctura să vorbească limba omului (`lang_system.rs`).
 # E deja în Cargo.lock, prin GPUI.
 sys-locale = "0.3"
+# Ora din ceas pentru „Se termină la 23:41” (`end_time.rs`), în fusul orar al
+# calculatorului. E deja în Cargo.lock, prin librqbit.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 
 # Doar pe macOS: acces la fereastra nativă, ca bara de titlu să fie mai înaltă
 # (vezi `mac_titlebar.rs`). Sunt aceleași versiuni pe care le folosește GPUI.

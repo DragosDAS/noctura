@@ -181,6 +181,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     // Fereastra de detalii
     ("Redă de la {}", "{} से चलाएँ"),
+    ("Se termină la {}", "{} बजे खत्म होगा"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "डिस्क पर रखी गई, अपने-आप कभी नहीं मिटेगी",

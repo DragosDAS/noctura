@@ -190,6 +190,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     // Fereastra de detalii
     ("Redă de la {}", "Ab {} abspielen"),
+    ("Se termină la {}", "Endet um {}"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "Auf der Festplatte behalten, wird nie automatisch gelöscht",

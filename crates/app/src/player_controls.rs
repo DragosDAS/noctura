@@ -13,6 +13,7 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
+use crate::player_ends::ends_line;
 use crate::player_episodes::episodes_button;
 use crate::player_fill::fill_button;
 use crate::player_next_button::next_button;
@@ -61,12 +62,20 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
     let name = card_title(&state.item.id, &state.item.name);
     let title = div()
         .flex_1()
+        .flex()
+        .flex_col()
+        .items_center()
+        .gap(px(2.))
         .text_center()
-        .text_size(px(17.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_color(rgb(TEXT))
-        // Același titlu ca pe card: tradus de la TMDB, dacă îl știm (`tmdb_titles.rs`).
-        .child(shown_name(&name, state.item.episode.as_ref()));
+        .child(
+            div()
+                .text_size(px(17.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(TEXT))
+                // Același titlu ca pe card: tradus de la TMDB, dacă îl știm (`tmdb_titles.rs`).
+                .child(shown_name(&name, state.item.episode.as_ref())),
+        )
+        .children(ends_line(state));
 
     let row = div()
         .flex()

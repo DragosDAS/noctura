@@ -4656,6 +4656,7 @@ dependencies = [
  "anyhow",
  "base64 0.22.1",
  "block2",
+ "chrono",
  "core-foundation 0.10.0",
  "core-video",
  "dirs 5.0.1",
