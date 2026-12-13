@@ -435,6 +435,11 @@ mod row_slide;
 #[cfg(test)]
 mod wheel_gesture_tests;
 mod search;
+mod screen_awake;
+#[cfg(target_os = "macos")]
+mod screen_awake_mac;
+#[cfg(windows)]
+mod screen_awake_windows;
 mod search_bar;
 mod search_empty;
 mod search_hints;

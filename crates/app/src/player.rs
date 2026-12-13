@@ -13,6 +13,7 @@ use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
 use crate::player_video::Video;
+use crate::screen_awake::Awake;
 use crate::subs_state::Subs;
 use crate::versions::Version;
 
@@ -26,6 +27,8 @@ pub struct PlayerState {
     /// până e gata torrentul și pentru linkurile directe.
     pub file_id: Option<i64>,
     pub playing: bool,
+    /// Ecranul ținut aprins cât merge filmul; vezi `screen_awake.rs`.
+    pub awake: Awake,
     /// Mesajul din mijlocul ecranului când filmul n-a putut porni (de exemplu, disc plin).
     /// Deja tradus: unele mesaje au cifre în ele (spațiul de pe disc).
     pub notice: Option<String>,
@@ -99,6 +102,7 @@ impl PlayerState {
             torrent: None,
             file_id: None,
             playing: true,
+            awake: Awake::default(),
             notice: None,
             muted: false,
             volume: 1.,

@@ -52,6 +52,7 @@ pub fn player_screen(
     // Estomparea comenzilor și a mesajului de volum are nevoie de cadre și când
     // filmul stă pe pauză; ne oprim după câteva secunde, ca să nu ardem bateria.
     state.stop_at_end();
+    state.keep_screen_awake();
     if state.needs_frames() {
         window.request_animation_frame();
     }
