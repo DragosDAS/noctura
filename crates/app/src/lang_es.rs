@@ -47,6 +47,17 @@ const PAIRS: &[(&str, &str)] = &[
     ("Epoci", "Épocas"),
     ("Filme care ți-au plăcut", "Películas que te gustaron"),
     ("Se încarcă filmele…", "Cargando películas…"),
+    ("Istoricul de vizionare", "Historial de visualización"),
+    (
+        "Golește „Continuă vizionarea”, semnele „Văzut” și barele de progres ale acestui profil, și pe dispozitivele legate. „Lista mea” și recomandările rămân.",
+        "Vacía «Seguir viendo», las marcas «Visto» y las barras de progreso de este perfil, también en los dispositivos vinculados. «Mi lista» y las recomendaciones se mantienen.",
+    ),
+    ("Șterge istoricul", "Borrar historial"),
+    ("Ștergi istoricul?", "¿Borrar el historial?"),
+    (
+        "Se golesc „Continuă vizionarea”, semnele „Văzut” și barele de progres ale acestui profil. Nu se poate anula.",
+        "Se vaciarán «Seguir viendo», las marcas «Visto» y las barras de progreso de este perfil. No se puede deshacer.",
+    ),
     ("Golește cache-ul", "Vaciar caché"),
     ("Golește", "Vaciar"),
     ("Golești cache-ul?", "¿Vaciar la caché?"),

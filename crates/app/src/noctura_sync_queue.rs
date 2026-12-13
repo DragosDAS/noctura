@@ -49,6 +49,21 @@ impl Noctura {
         }
     }
 
+    /// Mai multe poziții schimbate de mână deodată, trimise ca după o ieșire din player.
+    pub fn queue_files(&mut self, ids: &[i64]) {
+        let mut items = Vec::new();
+        if let Some(library) = &self.library {
+            for id in ids {
+                if let Ok(Some(synced)) = library.synced_file(*id) {
+                    items.push(progress_item(&synced));
+                }
+            }
+        }
+        for item in items {
+            self.queue_sync(item);
+        }
+    }
+
     pub fn queue_list(&mut self, item: &Item, on: bool) {
         let saved = on
             .then(|| serde_json::to_value(from_item(item)).ok())

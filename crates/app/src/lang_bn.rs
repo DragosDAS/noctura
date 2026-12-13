@@ -47,6 +47,17 @@ const PAIRS: &[(&str, &str)] = &[
     ("Epoci", "যুগ"),
     ("Filme care ți-au plăcut", "আপনার পছন্দের সিনেমা"),
     ("Se încarcă filmele…", "সিনেমা লোড হচ্ছে…"),
+    ("Istoricul de vizionare", "দেখার ইতিহাস"),
+    (
+        "Golește „Continuă vizionarea”, semnele „Văzut” și barele de progres ale acestui profil, și pe dispozitivele legate. „Lista mea” și recomandările rămân.",
+        "এই প্রোফাইলের “দেখা চালিয়ে যান”, “দেখা হয়েছে” চিহ্ন ও অগ্রগতির বার খালি করে, সংযুক্ত ডিভাইসেও। “আমার তালিকা” ও সুপারিশ থেকে যাবে।",
+    ),
+    ("Șterge istoricul", "ইতিহাস মুছুন"),
+    ("Ștergi istoricul?", "দেখার ইতিহাস মুছবেন?"),
+    (
+        "Se golesc „Continuă vizionarea”, semnele „Văzut” și barele de progres ale acestui profil. Nu se poate anula.",
+        "এই প্রোফাইলের “দেখা চালিয়ে যান”, “দেখা হয়েছে” চিহ্ন ও অগ্রগতির বার খালি হবে। এটি ফেরানো যাবে না।",
+    ),
     ("Golește cache-ul", "ক্যাশ খালি করুন"),
     ("Golește", "খালি করুন"),
     ("Golești cache-ul?", "ক্যাশ খালি করবেন?"),

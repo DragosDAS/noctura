@@ -47,6 +47,17 @@ const PAIRS: &[(&str, &str)] = &[
     ("Epoci", "年代"),
     ("Filme care ți-au plăcut", "你喜欢的电影"),
     ("Se încarcă filmele…", "正在加载电影…"),
+    ("Istoricul de vizionare", "观看记录"),
+    (
+        "Golește „Continuă vizionarea”, semnele „Văzut” și barele de progres ale acestui profil, și pe dispozitivele legate. „Lista mea” și recomandările rămân.",
+        "清空此个人资料的“继续观看”、“已观看”标记和进度条，已关联的设备上也会清空。“我的片单”和推荐会保留。",
+    ),
+    ("Șterge istoricul", "清除记录"),
+    ("Ștergi istoricul?", "清除观看记录？"),
+    (
+        "Se golesc „Continuă vizionarea”, semnele „Văzut” și barele de progres ale acestui profil. Nu se poate anula.",
+        "此个人资料的“继续观看”、“已观看”标记和进度条将被清空。此操作无法撤销。",
+    ),
     ("Golește cache-ul", "清除缓存"),
     ("Golește", "清除"),
     ("Golești cache-ul?", "清除缓存？"),

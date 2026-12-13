@@ -30,7 +30,7 @@ impl Library {
              FROM watch_progress p
              JOIN media_files m ON m.id = p.media_file_id
              JOIN titles t ON t.id = m.title_id
-             WHERE p.finished = 0
+             WHERE p.finished = 0 AND p.position_s > 0
              ORDER BY p.updated_at DESC, p.media_file_id DESC",
         )?;
         let rows = query.query_map(params![], resume_of)?;

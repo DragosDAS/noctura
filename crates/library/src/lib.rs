@@ -4,6 +4,7 @@
 //! ca „Redă” să-l poată porni din nou de unde ai rămas.
 
 mod chosen;
+mod clear;
 mod episodes;
 mod known;
 mod migrate;
@@ -12,6 +13,7 @@ mod progress;
 mod resume;
 mod retag;
 mod speeds;
+mod started;
 mod synced;
 mod watch;
 
@@ -19,6 +21,8 @@ mod watch;
 mod tests;
 #[cfg(test)]
 mod tests_chosen;
+#[cfg(test)]
+mod tests_clear;
 #[cfg(test)]
 mod tests_episodes;
 #[cfg(test)]

@@ -1,5 +1,6 @@
-//! Fila Confidențialitate: dacă ești protejat, cum te conectezi, kill switch-ul
-//! și setările avansate (PLAN.md, secțiunea 5). Blocul de sus spune pe înțeles
+//! Fila Confidențialitate: dacă ești protejat, cum te conectezi, kill switch-ul,
+//! setările avansate (PLAN.md, secțiunea 5) și ștergerea istoricului de vizionare
+//! (`settings_history.rs`). Blocul de sus spune pe înțeles
 //! ce văd ceilalți, pentru că asta e întrebarea pe care și-o pune omul, cu adresa
 //! IP pe care o vede chiar acum internetul (`ip_check.rs`).
 
@@ -10,6 +11,7 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::settings_advanced::advanced;
 use crate::settings_connection::connection;
+use crate::settings_history::history_section;
 use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT};
 use crate::settings_privacy_parts::{badge, check_again};
 use crate::settings_privacy_words::{ip_words, status_words};
@@ -33,6 +35,7 @@ pub fn privacy_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         .child(connection(noctura, window, cx))
         .child(kill_switch)
         .child(advanced(noctura, cx))
+        .child(history_section(cx))
 }
 
 /// „Ești protejat” doar când VPN-ul sau proxy-ul chiar merg; altfel avertismentul galben.
