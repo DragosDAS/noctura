@@ -18,6 +18,7 @@ pub const TEXTURE_RECTANGLE: u32 = 0x84F5;
 pub const RGBA: u32 = 0x1908;
 pub const BGRA: u32 = 0x80E1;
 pub const UNSIGNED_INT_8_8_8_8_REV: u32 = 0x8367;
+pub const HALF_FLOAT: u32 = 0x140B;
 pub const FRAMEBUFFER: u32 = 0x8D40;
 pub const COLOR_ATTACHMENT0: u32 = 0x8CE0;
 pub const FRAMEBUFFER_COMPLETE: u32 = 0x8CD5;

@@ -102,5 +102,14 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   releases) needs libplacebo's reshaping; the old renderer shows it green and purple.
   So the picker gives sources that say DV but not HDR a penalty (`pick_hdr.rs`).
   DV with HDR10 (profile 8, "DV HDR") plays as HDR10.
-- Real HDR output on an HDR screen would need an EDR/HDR surface in GPUI and
-  `gpu-next`; today everything is shown tone-mapped to SDR.
+- On a Mac whose screen has EDR headroom (MacBook Pro with XDR, HDR monitors),
+  HDR10 and HLG films are shown as real HDR (`player_hdr.rs`). mpv still uses the
+  old renderer, but it no longer tone-maps to SDR: `target-trc=pq`,
+  `target-prim=display-p3` and `target-peak` set to the screen's current headroom
+  times 203 nits (SDR white), into half-float `CVPixelBuffer`s
+  (`player_gl_target.rs`). The window turns into an EDR layer only while such a
+  film plays: half floats in extended Display P3, so the interface looks the same,
+  and the GPUI shader turns PQ into values above 1.0 for the highlights. The
+  headroom grows after EDR is requested and changes with brightness, so it is read
+  again every half second. SDR films, other screens and Windows and Linux stay as
+  before, tone-mapped to SDR.

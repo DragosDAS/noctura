@@ -12,6 +12,7 @@ use gpui::Window;
 use crate::chapters::Chapter;
 use crate::lang::current;
 use crate::lang_audio::audio_codes;
+use crate::player_hdr::Hdr;
 use crate::player_mpv_chapters::watch_chapters;
 use crate::player_mpv_ffi::*;
 use crate::player_mpv_frame::Picture;
@@ -34,6 +35,8 @@ pub struct Video {
     /// „Umple ecranul” (`player_fill.rs`): cadrul are forma ferestrei, iar mpv
     /// taie din film cât prisosește.
     fill: bool,
+    /// HDR pe ecranele care îl au (`player_hdr.rs`).
+    pub(crate) hdr: Cell<Hdr>,
 }
 
 impl Video {
@@ -79,6 +82,7 @@ impl Video {
                 watched: Cell::new(Values::default()),
                 chapters: RefCell::new(Vec::new()),
                 fill: false,
+                hdr: Cell::new(Hdr::default()),
             })
         }
     }
@@ -101,6 +105,7 @@ impl Video {
 
     /// Cadrul de desenat acum, dacă a sosit vreunul.
     pub fn frame(&mut self, window: &mut Window) -> Option<Frame> {
+        self.update_hdr(window);
         let image = match self.fill {
             true => fill_size(window),
             false => self.frame_size(),
@@ -119,9 +124,21 @@ impl Video {
         self.set("panscan", if fill { "1.0" } else { "0.0" });
     }
 
-    /// Înainte de închidere: scoate ultimul cadru din memoria GPU a ferestrei.
+    /// Înainte de închidere: scoate ultimul cadru din memoria GPU a ferestrei, iar
+    /// fereastra iese din HDR.
     pub fn forget_frame(&mut self, window: &mut Window) {
+        self.stop_hdr(window);
         self.picture.forget(window);
+    }
+
+    /// Randarea poate face HDR (`player_hdr.rs`).
+    pub(crate) fn can_hdr(&self) -> bool {
+        self.picture.can_hdr()
+    }
+
+    /// Cere firului de randare cadre HDR sau iar obișnuite (`player_hdr.rs`).
+    pub(crate) fn want_hdr(&self, on: bool) {
+        self.picture.want_hdr(on);
     }
 
     /// Mărimea filmului, micșorată să încapă în 1920×1080. Lățimea e multiplu de

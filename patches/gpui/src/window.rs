@@ -4403,6 +4403,19 @@ impl Window {
         self.platform_window.video_textures()
     }
 
+    /// Noctura patch: turns the window into an EDR layer while HDR video plays,
+    /// so half-float surfaces with PQ frames can go brighter than SDR white. Only
+    /// macOS does something; elsewhere it's a no-op.
+    pub fn set_extended_dynamic_range(&self, on: bool) {
+        self.platform_window.set_extended_dynamic_range(on)
+    }
+
+    /// Noctura patch: the EDR headroom of the window's screen, (now, at most);
+    /// 1.0 means the screen shows nothing above SDR white.
+    pub fn extended_dynamic_range_headroom(&self) -> (f32, f32) {
+        self.platform_window.extended_dynamic_range_headroom()
+    }
+
     /// Perform titlebar double-click action.
     /// This is macOS specific.
     pub fn titlebar_double_click(&self) {

@@ -3,6 +3,8 @@
 mod dispatcher;
 mod display;
 mod display_link;
+#[cfg(not(feature = "macos-blade"))]
+mod edr;
 mod events;
 mod keyboard;
 

@@ -894,6 +894,30 @@ fragment float4 surface_bgra_fragment(SurfaceFragmentInput input [[stage_in]],
   return float4(bgra_texture.sample(texture_sampler, input.texture_position).rgb, 1.0);
 }
 
+// Noctura patch: an HDR video frame in a half-float pixel buffer, PQ-encoded by
+// the player with Display P3 primaries. It becomes linear light where 1.0 is SDR
+// white (203 nits, ITU-R BT.2408), then gets the sRGB curve continued above 1.0
+// that the EDR layer (extended Display P3) expects, so highlights go past SDR
+// white, up to the screen's headroom.
+fragment float4 surface_hdr_fragment(SurfaceFragmentInput input [[stage_in]],
+                                     texture2d<float> hdr_texture
+                                     [[texture(SurfaceInputIndex_YTexture)]]) {
+  constexpr sampler texture_sampler(mag_filter::linear, min_filter::linear);
+  float3 pq = clamp(hdr_texture.sample(texture_sampler, input.texture_position).rgb,
+                    float3(0.0), float3(1.0));
+  // SMPTE ST 2084: PQ code values to nits.
+  const float m1 = 2610.0 / 16384.0;
+  const float m2 = 2523.0 / 4096.0 * 128.0;
+  const float c1 = 3424.0 / 4096.0;
+  const float c2 = 2413.0 / 4096.0 * 32.0;
+  const float c3 = 2392.0 / 4096.0 * 32.0;
+  float3 p = pow(pq, float3(1.0 / m2));
+  float3 nits = 10000.0 * pow(max(p - c1, float3(0.0)) / (c2 - c3 * p), float3(1.0 / m1));
+  float3 light = nits / 203.0;
+  float3 curved = 1.055 * pow(light, float3(1.0 / 2.4)) - 0.055;
+  return float4(select(curved, 12.92 * light, light <= 0.0031308), 1.0);
+}
+
 float4 hsla_to_rgba(Hsla hsla) {
   float h = hsla.h * 6.0; // Now, it's an angle but scaled in [0, 6) range
   float s = hsla.s;

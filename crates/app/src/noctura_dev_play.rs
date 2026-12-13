@@ -1,6 +1,7 @@
 //! Cârlige doar pentru dezvoltare: `NOCTURA_PLAY` pornește un titlu la deschidere,
 //! iar `NOCTURA_PLAY_SECONDS` iese din player după câteva secunde, ca redarea să
 //! poată fi verificată fără click-uri, când ecranul nu poate fi privit.
+//! `NOCTURA_PLAY_URL` redă alt fișier în locul torrentului titlului.
 
 use std::time::Duration;
 
@@ -25,6 +26,25 @@ impl Noctura {
             self.play(item, window, cx);
             self.leave_after_env(window, cx);
         }
+    }
+
+    /// `NOCTURA_PLAY_URL=/cale/clip.mkv`, lângă `NOCTURA_PLAY`: playerul redă fișierul
+    /// (sau linkul) acesta în locul torrentului titlului, de exemplu un clip HDR de
+    /// probă, pe care Internet Archive nu-l are (`player_hdr.rs`). `false` dacă
+    /// variabila lipsește.
+    pub fn play_url_from_env(&self) -> bool {
+        let Ok(url) = std::env::var("NOCTURA_PLAY_URL") else {
+            return false;
+        };
+        let Some(player) = &self.player else {
+            return false;
+        };
+        let Some(video) = &player.video else {
+            return false;
+        };
+        eprintln!("noctura: NOCTURA_PLAY_URL, redau {url}");
+        video.load(&url, 0.);
+        true
     }
 
     /// `NOCTURA_PLAY_SECONDS=20`, lângă `NOCTURA_PLAY`, iese din player după 20 de

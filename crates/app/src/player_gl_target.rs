@@ -2,6 +2,8 @@
 //! desenează prin OpenGL (o textură legată la un framebuffer) și pe care GPUI îl
 //! arată apoi cu Metal, fără ca pixelii să treacă prin procesor. GPUI știe să
 //! deseneze BGRA datorită patch-ului din `patches/gpui` (vezi `patches/README.md`).
+//! Pentru HDR (`player_hdr.rs`) cadrul are pixeli pe 16 biți cu virgulă mobilă:
+//! în 8 biți, imaginea PQ ar ieși în trepte.
 
 use std::ffi::{c_int, c_void};
 
@@ -29,11 +31,43 @@ pub struct Target {
     texture: u32,
 }
 
+/// `kCVPixelFormatType_64RGBAHalf` („RGhA”): patru canale pe 16 biți cu virgulă mobilă.
+const RGBA_HALF: u32 = 0x5247_6841;
+
+/// Cum arată pixelii unui cadru: formatul bufferului și cum îl vede OpenGL.
+struct Layout {
+    pixel_format: u32,
+    gl_format: u32,
+    gl_type: u32,
+}
+
+const SDR: Layout = Layout {
+    pixel_format: kCVPixelFormatType_32BGRA,
+    gl_format: BGRA,
+    gl_type: UNSIGNED_INT_8_8_8_8_REV,
+};
+
+const HDR: Layout = Layout {
+    pixel_format: RGBA_HALF,
+    gl_format: RGBA,
+    gl_type: HALF_FLOAT,
+};
+
 impl Target {
     /// SAFETY: contextul `gl` e curent pe firul acesta.
     pub unsafe fn new(gl: &Gl, width: usize, height: usize) -> Option<Target> {
+        unsafe { Target::with_layout(gl, width, height, &SDR) }
+    }
+
+    /// Un cadru pentru HDR, în care mpv scrie PQ (`player_hdr.rs`).
+    /// SAFETY: contextul `gl` e curent pe firul acesta.
+    pub unsafe fn new_hdr(gl: &Gl, width: usize, height: usize) -> Option<Target> {
+        unsafe { Target::with_layout(gl, width, height, &HDR) }
+    }
+
+    unsafe fn with_layout(gl: &Gl, width: usize, height: usize, layout: &Layout) -> Option<Target> {
         let buffer =
-            CVPixelBuffer::new(kCVPixelFormatType_32BGRA, width, height, Some(&options())).ok()?;
+            CVPixelBuffer::new(layout.pixel_format, width, height, Some(&options())).ok()?;
         // Nu `get_io_surface()`: în core-video 0.4.3 eliberează un IOSurface care
         // nu e al lui, iar bufferul rămâne cu el distrus. Pointerul e al bufferului.
         // SAFETY: `buffer` e un CVPixelBuffer valid.
@@ -53,8 +87,8 @@ impl Target {
                 RGBA,
                 w,
                 h,
-                BGRA,
-                UNSIGNED_INT_8_8_8_8_REV,
+                layout.gl_format,
+                layout.gl_type,
                 surface,
                 0,
             );

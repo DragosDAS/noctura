@@ -8,7 +8,7 @@ use crate::chapters::{Chapter, parse};
 use crate::player_mpv::Video;
 use crate::player_mpv_ffi::*;
 
-/// Numărul cu care recunoaștem evenimentele listei; cele din `WATCHED` sunt 0…9.
+/// Numărul cu care recunoaștem evenimentele listei; cele din `WATCHED` sunt mai mici.
 pub const CHAPTER_LIST: u64 = 100;
 
 /// SAFETY: `mpv` e un player inițializat.

@@ -62,6 +62,16 @@ impl Picture {
         self.last.clone()
     }
 
+    /// Cere cadre HDR (pixeli cu virgulă mobilă) sau iar obișnuite (`player_hdr.rs`).
+    pub fn want_hdr(&self, on: bool) {
+        self.shared.want_hdr(on, &self.wake);
+    }
+
+    /// Randarea poate face HDR (pe placa video, cu cadre cu virgulă mobilă).
+    pub fn can_hdr(&self) -> bool {
+        self.shared.can_hdr()
+    }
+
     /// Scoate ultima imagine din memoria GPU a ferestrei, altfel s-ar aduna acolo.
     /// Bufferele de pe placa video sunt ale firului de randare; aici doar le lăsăm.
     pub fn forget(&mut self, window: &mut Window) {

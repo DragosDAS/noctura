@@ -16,6 +16,10 @@ impl Noctura {
     /// Încarcă filmul titlului în playerul tocmai deschis: torrentul lui de pe
     /// Internet Archive, același pentru orice titlu (din căutare, rânduri, istoric).
     pub fn load_movie(&mut self, cx: &mut Context<Self>) {
+        // Doar pentru dezvoltare: alt fișier în locul torrentului (`noctura_dev_play.rs`).
+        if self.play_url_from_env() {
+            return;
+        }
         // Variantele de la add-on-uri au drumul lor (`noctura_movie_addon.rs`).
         if self.load_addon_movie(cx) {
             return;
