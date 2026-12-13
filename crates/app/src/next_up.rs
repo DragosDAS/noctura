@@ -26,6 +26,15 @@ pub struct NextUp {
     pub countdown_from: Option<Instant>,
     /// „Anulează”: cardul nu mai apare pentru acest episod.
     pub cancelled: bool,
+    /// „Pornește singur episodul următor” e oprit în Setări: cardul apare, dar nu
+    /// numără și așteaptă „Pornește acum”.
+    pub manual: bool,
+}
+
+/// Dacă numărătoarea s-a terminat și episodul trebuie pornit acum. Cu pornirea
+/// singură oprită, niciodată: omul apasă „Pornește acum” când vrea.
+pub fn starts_now(auto: bool, waited: Duration) -> bool {
+    auto && waited >= COUNTDOWN
 }
 
 impl NextUp {

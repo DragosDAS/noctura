@@ -790,6 +790,24 @@ const PAIRS: &[(&str, &str)] = &[
     ("Jos", "Abajo"),
     ("Mai sus", "Más arriba"),
     ("{} · se descarcă…", "{} · descargando…"),
+    ("Redare automată", "Reproducción automática"),
+    (
+        "Pornește singur episodul următor",
+        "Reproducir el siguiente episodio automáticamente",
+    ),
+    (
+        "La finalul unui episod, următorul pornește după 10 secunde. Oprit, îl pornești tu din cardul „Urmează”.",
+        "Al final de un episodio, el siguiente empieza tras 10 segundos. Desactivado, lo inicias desde la tarjeta «A continuación».",
+    ),
+    (
+        "Sari singur peste intro",
+        "Saltar las intros automáticamente",
+    ),
+    (
+        "Când un episod are intro-ul marcat, filmul trece peste el fără să apeși butonul. Dacă te întorci în intro, îl lasă să ruleze.",
+        "Cuando un episodio tiene la intro marcada, la película la salta sin hacer clic. Si vuelves a la intro, se reproduce.",
+    ),
+    ("Am sărit peste intro", "Intro saltada"),
     ("Aspectul subtitrărilor", "Estilo de subtítulos"),
     (
         "Așa vor arăta subtitrările în film.",

@@ -20,7 +20,7 @@ use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
-use crate::player_hud::{subs_hud, volume_hud};
+use crate::player_hud::{skip_hud, subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
@@ -86,6 +86,7 @@ pub fn player_screen(
         .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
+        .child(skip_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
         .child(finale_card(state, cx))

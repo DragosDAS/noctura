@@ -1,4 +1,5 @@
-//! Fila „Redare” din Setări: calitatea imaginii (`settings_quality.rs`), apoi cum arată subtitrările în player (mărime,
+//! Fila „Redare” din Setări: calitatea imaginii (`settings_quality.rs`), redarea
+//! automată a serialelor (`settings_autoplay.rs`), apoi cum arată subtitrările în player (mărime,
 //! culoare, fundal, poziție), cu o previzualizare deasupra. Stă în Setări, nu în
 //! player: se alege o dată și ține pentru toate filmele (`subs_style.rs`).
 //! Limba se alege din player, pentru fiecare film. „Mod Pro” înlocuiește alegerile
@@ -8,6 +9,7 @@ use gpui::{Context, Div, ParentElement, Styled, Window, div, px, rgb};
 
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::settings_autoplay::autoplay_section;
 use crate::settings_parts::{NOTE, heading};
 use crate::settings_quality::quality_section;
 use crate::settings_subs_pro::pro_section;
@@ -39,6 +41,8 @@ pub fn subtitles_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
         .flex_col()
         .gap(px(18.))
         .child(quality_section(noctura, cx))
+        .child(div().h(px(12.)))
+        .child(autoplay_section(noctura, cx))
         .child(div().h(px(12.)))
         .child(heading("Aspectul subtitrărilor"))
         .child(preview(style, pro))

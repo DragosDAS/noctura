@@ -1,6 +1,7 @@
 //! Cardul „Urmează” din colțul playerului, la finalul unui episod: numele
-//! episodului următor, câte secunde mai sunt până pornește singur și două
-//! butoane, „Pornește acum” și „Anulează”. Starea lui e în `next_up.rs`.
+//! episodului următor, câte secunde mai sunt până pornește singur (dacă pornește
+//! singur, vezi Setări → Redare) și două butoane, „Pornește acum” și „Anulează”.
+//! Starea lui e în `next_up.rs`.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
@@ -18,7 +19,11 @@ pub fn next_card(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     let Some(left) = state.next.seconds_left() else {
         return layer;
     };
-    let starts = tr("Pornește în {} s").replace("{}", &left.to_string());
+    // Cu pornirea singură oprită din Setări, cardul nu numără: doar așteaptă.
+    let starts = match state.next.manual {
+        true => None,
+        false => Some(tr("Pornește în {} s").replace("{}", &left.to_string())),
+    };
     let now = cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.start_next(window, cx));
     let cancel = cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.cancel_next(cx));
     let buttons = div()
@@ -47,13 +52,13 @@ pub fn next_card(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(state.next.label.clone()),
         )
-        .child(
+        .children(starts.map(|starts| {
             div()
                 .mt(px(4.))
                 .text_size(px(14.))
                 .text_color(rgb(TEXT_FAINT))
-                .child(starts),
-        )
+                .child(starts)
+        }))
         .child(buttons);
     // Deasupra rândului de comenzi, ca bara de progres să rămână la îndemână.
     layer

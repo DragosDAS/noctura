@@ -1,5 +1,6 @@
 //! Mesajele scurte din mijlocul ecranului: „Volum 60%” sau „Sunet oprit” când
-//! sunetul se schimbă de la tastatură, și limba subtitrării când o schimbi. Stau
+//! sunetul se schimbă de la tastatură, limba subtitrării când o schimbi și „Am sărit
+//! peste intro” după un salt singur. Stau
 //! peste comenzi, ca să se vadă și când ele sunt ascunse, și dispar singure după
 //! aproximativ o secundă.
 
@@ -29,6 +30,17 @@ pub fn subs_hud(state: &PlayerState) -> Div {
         "player-subtitles",
         text,
         hud_opacity(state.subs.hud_at),
+    )
+}
+
+/// După un salt singur peste intro (`player_auto_skip.rs`), ca să nu pară o greșeală.
+pub fn skip_hud(state: &PlayerState) -> Div {
+    let text = tr("Am sărit peste intro").to_string();
+    hud(
+        state,
+        "player-forward",
+        text,
+        hud_opacity(state.auto_skip.hud_at),
     )
 }
 

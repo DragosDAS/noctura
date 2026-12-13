@@ -12,6 +12,7 @@ use crate::catalog::Item;
 use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
+use crate::player_auto_skip::AutoSkip;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
 use crate::versions::Version;
@@ -77,6 +78,8 @@ pub struct PlayerState {
     pub next: NextUp,
     /// Outro-ul de după ultimul episod al serialului; vezi `finale.rs`.
     pub finale: Finale,
+    /// Intro-ul sărit singur, o dată pe episod; vezi `player_auto_skip.rs`.
+    pub auto_skip: AutoSkip,
     /// A apărut primul cadru; până atunci procentul de încărcare vine de la
     /// torrent, după aceea de la cache-ul lui mpv (`player_percent.rs`).
     pub first_frame: bool,
@@ -125,6 +128,7 @@ impl PlayerState {
             subs: Subs::default(),
             next: NextUp::default(),
             finale: Finale::default(),
+            auto_skip: AutoSkip::default(),
             first_frame: false,
             start_shown: 0.,
         }

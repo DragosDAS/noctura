@@ -751,6 +751,21 @@ const PAIRS: &[(&str, &str)] = &[
     ("Jos", "नीचे"),
     ("Mai sus", "थोड़ा ऊपर"),
     ("{} · se descarcă…", "{} · डाउनलोड हो रहा है…"),
+    ("Redare automată", "ऑटोप्ले"),
+    (
+        "Pornește singur episodul următor",
+        "अगला एपिसोड अपने आप चलाएँ",
+    ),
+    (
+        "La finalul unui episod, următorul pornește după 10 secunde. Oprit, îl pornești tu din cardul „Urmează”.",
+        "एपिसोड खत्म होने पर अगला 10 सेकंड बाद शुरू होता है। बंद होने पर आप उसे “अगला” कार्ड से चलाते हैं।",
+    ),
+    ("Sari singur peste intro", "इंट्रो अपने आप छोड़ें"),
+    (
+        "Când un episod are intro-ul marcat, filmul trece peste el fără să apeși butonul. Dacă te întorci în intro, îl lasă să ruleze.",
+        "जब किसी एपिसोड का इंट्रो चिह्नित होता है, फ़िल्म बिना क्लिक किए उसे छोड़ देती है। इंट्रो में वापस जाने पर वह चलता है।",
+    ),
+    ("Am sărit peste intro", "इंट्रो छोड़ा गया"),
     ("Aspectul subtitrărilor", "सबटाइटल स्टाइल"),
     (
         "Așa vor arăta subtitrările în film.",

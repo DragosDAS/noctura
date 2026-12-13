@@ -751,6 +751,21 @@ const PAIRS: &[(&str, &str)] = &[
     ("Jos", "في الأسفل"),
     ("Mai sus", "أعلى"),
     ("{} · se descarcă…", "{} · جارٍ التنزيل…"),
+    ("Redare automată", "التشغيل التلقائي"),
+    (
+        "Pornește singur episodul următor",
+        "تشغيل الحلقة التالية تلقائيًا",
+    ),
+    (
+        "La finalul unui episod, următorul pornește după 10 secunde. Oprit, îl pornești tu din cardul „Urmează”.",
+        "في نهاية الحلقة، تبدأ الحلقة التالية بعد 10 ثوانٍ. عند الإيقاف، تبدأها بنفسك من بطاقة «التالي».",
+    ),
+    ("Sari singur peste intro", "تخطي المقدمة تلقائيًا"),
+    (
+        "Când un episod are intro-ul marcat, filmul trece peste el fără să apeși butonul. Dacă te întorci în intro, îl lasă să ruleze.",
+        "عندما تكون مقدمة الحلقة محددة، يتخطاها الفيلم دون نقر. إذا عدت إلى المقدمة، فستُعرض.",
+    ),
+    ("Am sărit peste intro", "تم تخطي المقدمة"),
     ("Aspectul subtitrărilor", "مظهر الترجمة"),
     (
         "Așa vor arăta subtitrările în film.",

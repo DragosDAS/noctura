@@ -30,9 +30,14 @@ impl PlayerState {
 
     /// Sare la sfârșitul intro-ului; `false` dacă nu e niciun intro acum.
     pub fn skip_intro(&mut self) -> bool {
-        let Some((_, end)) = self.skippable() else {
+        let Some((kind, end)) = self.skippable() else {
             return false;
         };
+        // Sărit o dată, de la buton sau singur: dacă revii în el, îl lăsăm să ruleze
+        // (`player_auto_skip.rs`). Rezumatul nu contează: după el vine adesea intro-ul.
+        if kind == Skippable::Intro {
+            self.auto_skip.done = true;
+        }
         self.skip(end - self.position());
         true
     }

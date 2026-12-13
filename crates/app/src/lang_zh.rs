@@ -730,6 +730,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Jos", "底部"),
     ("Mai sus", "偏上"),
     ("{} · se descarcă…", "{} · 正在下载…"),
+    ("Redare automată", "自动播放"),
+    ("Pornește singur episodul următor", "自动播放下一集"),
+    (
+        "La finalul unui episod, următorul pornește după 10 secunde. Oprit, îl pornești tu din cardul „Urmează”.",
+        "一集结束时，下一集会在 10 秒后开始。关闭后，请在“即将播放”卡片上自己开始。",
+    ),
+    ("Sari singur peste intro", "自动跳过片头"),
+    (
+        "Când un episod are intro-ul marcat, filmul trece peste el fără să apeși butonul. Dacă te întorci în intro, îl lasă să ruleze.",
+        "如果一集标记了片头，影片会自动跳过，无需点击。如果你退回到片头，它会正常播放。",
+    ),
+    ("Am sărit peste intro", "已跳过片头"),
     ("Aspectul subtitrărilor", "字幕样式"),
     (
         "Așa vor arăta subtitrările în film.",

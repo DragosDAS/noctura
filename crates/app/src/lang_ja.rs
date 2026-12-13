@@ -787,6 +787,21 @@ const PAIRS: &[(&str, &str)] = &[
     ("Jos", "下"),
     ("Mai sus", "上寄り"),
     ("{} · se descarcă…", "{} · ダウンロード中…"),
+    ("Redare automată", "自動再生"),
+    (
+        "Pornește singur episodul următor",
+        "次のエピソードを自動で再生",
+    ),
+    (
+        "La finalul unui episod, următorul pornește după 10 secunde. Oprit, îl pornești tu din cardul „Urmează”.",
+        "エピソードの終わりに、10秒後に次のエピソードが始まります。オフにすると「次のエピソード」カードから自分で再生します。",
+    ),
+    ("Sari singur peste intro", "イントロを自動でスキップ"),
+    (
+        "Când un episod are intro-ul marcat, filmul trece peste el fără să apeși butonul. Dacă te întorci în intro, îl lasă să ruleze.",
+        "イントロが登録されているエピソードでは、クリックしなくてもイントロを飛ばします。イントロに戻った場合はそのまま再生します。",
+    ),
+    ("Am sărit peste intro", "イントロをスキップしました"),
     ("Aspectul subtitrărilor", "字幕のスタイル"),
     (
         "Așa vor arăta subtitrările în film.",

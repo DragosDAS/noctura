@@ -53,6 +53,8 @@ impl Prefs {
             goal: self.goal,
             server: self.server,
             dev_updates: self.dev_updates,
+            auto_next: self.auto_next,
+            auto_skip_intro: self.auto_skip_intro,
         }
     }
 

@@ -9,7 +9,7 @@ use gpui::{Context, Window};
 
 use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
-use crate::next_up::COUNTDOWN;
+use crate::next_up::starts_now;
 use crate::noctura::Noctura;
 use crate::series_show::Show;
 use crate::series_words::episode_name;
@@ -44,6 +44,7 @@ impl Noctura {
         self.note_finale();
         self.prefetch_next(cx);
         self.count_down(window, cx);
+        self.auto_skip_intro(cx);
         self.show_now_playing();
     }
 
@@ -96,7 +97,8 @@ impl Noctura {
     }
 
     /// La final (sau de la generic) numără `COUNTDOWN`, apoi pornește episodul.
-    /// Dacă s-a dat înapoi în film, numărătoarea se oprește.
+    /// Dacă s-a dat înapoi în film, numărătoarea se oprește. Cu pornirea singură
+    /// oprită din Setări, cardul apare la fel, dar așteaptă „Pornește acum”.
     fn count_down(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(player) = &mut self.player else {
             return;
@@ -112,10 +114,11 @@ impl Noctura {
         let Some(started) = player.next.countdown_from else {
             eprintln!("noctura: Urmează {}", player.next.label);
             player.next.countdown_from = Some(Instant::now());
+            player.next.manual = !self.prefs.auto_next;
             cx.notify();
             return;
         };
-        match started.elapsed() >= COUNTDOWN {
+        match starts_now(!player.next.manual, started.elapsed()) {
             true => self.start_next(window, cx),
             false => cx.notify(),
         }

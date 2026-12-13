@@ -79,6 +79,10 @@ pub struct Prefs {
     pub server: bool,
     /// Primește și versiunile de test (vezi `Saved::dev_updates`).
     pub dev_updates: bool,
+    /// Episodul următor pornește singur (vezi `Saved::auto_next`).
+    pub auto_next: bool,
+    /// Intro-ul se sare singur (vezi `Saved::auto_skip_intro`).
+    pub auto_skip_intro: bool,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,
 }
@@ -122,6 +126,8 @@ impl Prefs {
             goal: saved.goal,
             server: saved.server,
             dev_updates: saved.dev_updates,
+            auto_next: saved.auto_next,
+            auto_skip_intro: saved.auto_skip_intro,
             on_disk: saved,
         }
     }

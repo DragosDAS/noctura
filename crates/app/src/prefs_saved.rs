@@ -63,6 +63,12 @@ pub struct Saved {
     /// Canalul de actualizări: oprit, doar versiunile stabile; pornit, și cele de
     /// test, publicate la fiecare schimbare (`update_channel.rs`).
     pub dev_updates: bool,
+    /// La finalul unui episod, următorul pornește singur după numărătoare (`next_up.rs`).
+    /// Pornit din oficiu, ca până acum; oprit, cardul „Urmează” așteaptă un click.
+    pub auto_next: bool,
+    /// Intro-ul marcat în capitole se sare singur, o dată pe episod (`player_auto_skip.rs`).
+    /// Oprit din oficiu: unii vor să-l vadă, iar butonul „Sari peste intro” rămâne.
+    pub auto_skip_intro: bool,
 }
 
 /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
@@ -94,6 +100,8 @@ impl Default for Saved {
             goal: Goal::Streaming,
             server: false,
             dev_updates: false,
+            auto_next: true,
+            auto_skip_intro: false,
         }
     }
 }
@@ -125,6 +133,9 @@ mod tests {
         // Un prefs.json de dinainte de volum pornește filmul la 100%, cu sunet.
         assert_eq!(saved.volume, 1.);
         assert!(!saved.muted);
+        // Cine avea o versiune de dinainte de aceste alegeri rămâne cum era.
+        assert!(saved.auto_next);
+        assert!(!saved.auto_skip_intro);
     }
 
     #[test]
