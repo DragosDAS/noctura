@@ -74,13 +74,8 @@ fn language_option(
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
-        lang::set(language);
-        // Numele rândurilor de pe Acasă sunt deja traduse; le refacem în limba nouă.
-        noctura.refresh_shelves();
-        noctura.pick_featured(cx);
+        noctura.pick_language(language, cx);
         after(noctura);
-        // Toată interfața se redesenează, deci fiecare text se traduce din nou.
-        cx.notify();
     });
     // Locul bifei rămâne gol la celelalte limbi, ca numele să stea aliniate.
     let check = div().size(px(16.));
@@ -107,4 +102,18 @@ fn menu_row(id: impl Into<gpui::ElementId>) -> Stateful<Div> {
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
+}
+
+impl Noctura {
+    /// Limba nouă, de aici sau din meniul de sus (`app_menu_language.rs`).
+    pub fn pick_language(&mut self, language: Lang, cx: &mut Context<Noctura>) {
+        lang::set(language);
+        // Și meniul de sus, care altfel ar rămâne în limba de la pornire.
+        crate::app_menu::put_menus(cx);
+        // Numele rândurilor de pe Acasă sunt deja traduse; le refacem în limba nouă.
+        self.refresh_shelves();
+        self.pick_featured(cx);
+        // Toată interfața se redesenează, deci fiecare text se traduce din nou.
+        cx.notify();
+    }
 }

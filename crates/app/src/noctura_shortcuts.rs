@@ -1,14 +1,18 @@
-//! Scurtăturile care schimbă ecranul (Cmd+, Cmd+F, Cmd+1…5, Cmd+[). Sunt acțiuni
-//! ale aplicației, nu ale unui `div`: un `div` le prinde doar când ceva din el are
-//! focusul, iar pe Acasă, la pornire, de obicei nu are nimic. Așa merg oriunde,
-//! și din meniul „Mergi”. Tastele sunt în `app_keys.rs`.
+//! Scurtăturile care schimbă ecranul (Cmd+, Cmd+F, Cmd+1…5, Cmd+[) și rândurile
+//! din meniul de sus care deschid un ecran sau un meniu (profilurile, descărcările,
+//! sursele). Sunt acțiuni ale aplicației, nu ale unui `div`: un `div` le prinde doar
+//! când ceva din el are focusul, iar pe Acasă, la pornire, de obicei nu are nimic.
+//! Așa merg oriunde, și din meniul „Mergi”. Tastele sunt în `app_keys.rs`.
 
 use gpui::{App, Context, Window};
 
 use crate::app_keys::{
-    GoBack, GoHome, GoMovies, GoMyList, GoPhotos, GoSeries, OpenSearch, OpenSettings,
+    GoBack, GoHome, GoMovies, GoMyList, GoPhotos, GoSeries, OpenAddons, OpenSearch, OpenSettings,
+    ShowDownloads, ShowViewers,
 };
+use crate::nav_menu::NavMenu;
 use crate::noctura::{Noctura, Screen};
+use crate::settings::SettingsTab;
 
 pub fn set_up_screen_keys(cx: &mut App) {
     cx.on_action(|_: &OpenSettings, cx| jump(cx, Screen::Settings));
@@ -19,6 +23,9 @@ pub fn set_up_screen_keys(cx: &mut App) {
     cx.on_action(|_: &GoPhotos, cx| jump(cx, Screen::Photos));
     cx.on_action(|_: &GoMyList, cx| jump(cx, Screen::MyList));
     cx.on_action(|_: &GoBack, cx| on_noctura(cx, back));
+    cx.on_action(|_: &ShowViewers, cx| on_noctura(cx, viewers));
+    cx.on_action(|_: &ShowDownloads, cx| on_noctura(cx, downloads));
+    cx.on_action(|_: &OpenAddons, cx| on_noctura(cx, addons));
 }
 
 fn jump(cx: &mut App, screen: Screen) {
@@ -38,10 +45,35 @@ fn back(noctura: &mut Noctura, window: &mut Window, cx: &mut Context<Noctura>) {
     }
 }
 
+/// „Cine se uită?”, ca din meniul avatarului; nu și în configurarea de la început.
+fn viewers(noctura: &mut Noctura, window: &mut Window, cx: &mut Context<Noctura>) {
+    if noctura.screen != Screen::Setup {
+        noctura.show_viewers(false, window, cx);
+    }
+}
+
+/// Meniul descărcărilor stă sub butonul lui din bara aplicației, deci se poate
+/// deschide doar pe ecranele care au bara (nu în player sau la alegerea profilului).
+fn downloads(noctura: &mut Noctura, _: &mut Window, cx: &mut Context<Noctura>) {
+    if !matches!(
+        noctura.screen,
+        Screen::Setup | Screen::Viewers | Screen::Player
+    ) {
+        noctura.open_menu(NavMenu::Downloads, cx);
+    }
+}
+
+/// Setări → Surse și add-on-uri; la profilul „Copii”, `open_settings` nu deschide nimic.
+fn addons(noctura: &mut Noctura, window: &mut Window, cx: &mut Context<Noctura>) {
+    if noctura.screen != Screen::Setup {
+        noctura.open_settings(SettingsTab::Sources, window, cx);
+    }
+}
+
 /// Fereastra aplicației e una singură, cu `Noctura` la rădăcină. Acțiunea vine
 /// chiar din fereastră (tasta sau meniul), care e ocupată cât o împarte; de aceea
 /// schimbarea se face imediat după, cu `defer`, altfel `update` n-ar găsi fereastra.
-fn on_noctura(
+pub fn on_noctura(
     cx: &mut App,
     act: impl FnOnce(&mut Noctura, &mut Window, &mut Context<Noctura>) + 'static,
 ) {

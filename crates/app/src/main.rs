@@ -19,6 +19,8 @@ mod addons_disk;
 mod anim;
 mod app_keys;
 mod app_menu;
+mod app_menu_help;
+mod app_menu_language;
 mod archive_off;
 #[cfg(test)]
 mod archive_off_tests;
@@ -165,6 +167,8 @@ mod lang_ur;
 mod lang_zh;
 mod layout;
 mod load_more;
+#[cfg(target_os = "macos")]
+mod mac_menu_bar;
 #[cfg(target_os = "macos")]
 mod mac_titlebar;
 #[cfg(target_os = "macos")]
@@ -328,6 +332,7 @@ mod photos_rights;
 mod photos_web;
 mod photos_words;
 mod player;
+mod player_actions;
 mod player_audio_menu;
 mod player_buffer;
 mod player_buttons;
@@ -368,6 +373,7 @@ mod player_gl_windows_target;
 mod player_hdr;
 mod player_hud;
 mod player_idle;
+mod player_menu_bar;
 mod player_menu_parts;
 mod player_mpv;
 mod player_mpv_audio;

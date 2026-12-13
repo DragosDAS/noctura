@@ -25,6 +25,9 @@ actions!(
         GoSeries,
         GoPhotos,
         GoMyList,
+        ShowViewers,
+        ShowDownloads,
+        OpenAddons,
     ]
 );
 

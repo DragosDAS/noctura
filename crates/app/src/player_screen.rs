@@ -15,6 +15,7 @@ use noctura_torrent::Stats;
 use crate::anim::fade;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
+use crate::player_actions::{Offers, player_actions};
 use crate::player_controls::bottom_bar;
 use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
@@ -70,6 +71,13 @@ pub fn player_screen(
         }
         cx.notify();
     });
+    // Ca butoanele din player: fiecare rând din meniul Redare apare doar când are rost.
+    let offers = Offers {
+        skip: state.skippable().is_some(),
+        next: state.next.index.is_some(),
+        episodes: state.item.episode.is_some(),
+        sources: state.sources.len() > 1,
+    };
     let screen = div()
         .id("player")
         .relative()
@@ -90,6 +98,7 @@ pub fn player_screen(
         .child(next_card(state, cx))
         .child(finale_card(state, cx))
         .children(cursor_hider(state));
+    let screen = player_actions(screen, offers, cx);
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 
@@ -155,11 +164,16 @@ fn on_key(
     window: &mut Window,
     cx: &mut Context<Noctura>,
 ) {
+    press(noctura, &event.keystroke.key, window, cx);
+}
+
+/// Ce face o tastă în player. Și meniul Redare (`player_actions.rs`) trece pe aici.
+pub fn press(noctura: &mut Noctura, key: &str, window: &mut Window, cx: &mut Context<Noctura>) {
     let Some(player) = &mut noctura.player else {
         return;
     };
     player.wake();
-    match event.keystroke.key.as_str() {
+    match key {
         "space" => player.toggle_play(),
         "left" => player.skip(-10.),
         "right" => player.skip(10.),
