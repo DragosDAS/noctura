@@ -1,13 +1,15 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
-//! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Enter sare peste intro, Escape înapoi.
+//! Click pe film: pauză; rotița peste film: volum (`player_wheel.rs`). Tastele: Space
+//! pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări, F ecran complet, Enter sare
+//! peste intro, Escape înapoi; în plus (`player_keys_more.rs`) 0–9 sar la 0–90%, J/L
+//! ±10 s, K pauză, „,”/„.” un cadru pe pauză, „[”/„]” viteza, A pista audio.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, ParentElement, Stateful, StatefulInteractiveElement, Styled,
-    Window, div, rgb,
+    MouseDownEvent, MouseMoveEvent, ParentElement, ScrollWheelEvent, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px, rgb,
 };
 
 use noctura_torrent::Stats;
@@ -20,7 +22,9 @@ use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
+use crate::player_flash::flash_hud;
 use crate::player_hud::{subs_hud, volume_hud};
+use crate::player_keys_more::more_keys;
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
@@ -33,6 +37,7 @@ use crate::player_stats_link::connection;
 use crate::player_subs_menu::subs_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
+use crate::player_wheel::STEP;
 use crate::series_show::Show;
 
 pub fn player_screen(
@@ -86,6 +91,7 @@ pub fn player_screen(
         .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
+        .children(flash_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
         .child(finale_card(state, cx))
@@ -107,11 +113,20 @@ fn video_layer(
         }
         cx.notify();
     });
+    // Un rând de rotiță socotim cât o treaptă întreagă de volum (`player_wheel.rs`).
+    let wheel = cx.listener(|noctura, event: &ScrollWheelEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
+            player.wake();
+            player.wheel_volume(f32::from(event.delta.pixel_delta(px(STEP)).y));
+        }
+        cx.notify();
+    });
     div()
         .id("player-video")
         .absolute()
         .size_full()
         .on_click(click)
+        .on_scroll_wheel(wheel)
         .child(picture(state, window))
 }
 
@@ -179,6 +194,7 @@ fn on_key(
         "escape" => noctura.leave_player(window, cx),
         // Ca pe celelalte ecrane și ca butonul B de pe gamepad: înapoi.
         "backspace" => noctura.leave_player(window, cx),
+        _ if more_keys(player, &event.keystroke) => {}
         _ => return,
     }
     cx.notify();

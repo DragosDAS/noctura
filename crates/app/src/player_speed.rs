@@ -15,7 +15,7 @@ use crate::player_buttons::button;
 use crate::player_menu_parts::{column, line, title};
 use crate::theme::{ACCENT, TEXT};
 
-const SPEEDS: [f64; 6] = [0.5, 0.75, 1., 1.25, 1.5, 2.];
+pub const SPEEDS: [f64; 6] = [0.5, 0.75, 1., 1.25, 1.5, 2.];
 
 impl PlayerState {
     pub fn set_speed(&mut self, speed: f64) {
@@ -85,7 +85,7 @@ pub fn speed_panel(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<D
 }
 
 /// „1× (normală)”, „1.5×”.
-fn speed_label(speed: f64) -> String {
+pub fn speed_label(speed: f64) -> String {
     match speed == 1. {
         true => tr("1× (normală)").to_string(),
         false => format!("{speed}×"),

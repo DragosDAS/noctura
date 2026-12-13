@@ -12,6 +12,7 @@ use crate::catalog::Item;
 use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
+use crate::player_flash::Flash;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
 use crate::versions::Version;
@@ -82,6 +83,10 @@ pub struct PlayerState {
     pub first_frame: bool,
     /// Cel mai mare procent de pornire arătat, ca cifra să nu dea înapoi.
     pub start_shown: f32,
+    /// Mesajul scurt al tastelor în plus, viteza sau pista audio (`player_flash.rs`).
+    pub flash: Flash,
+    /// Pixelii de rotiță adunați până la o treaptă de volum (`player_wheel.rs`).
+    pub wheel: f32,
 }
 
 impl PlayerState {
@@ -127,6 +132,8 @@ impl PlayerState {
             finale: Finale::default(),
             first_frame: false,
             start_shown: 0.,
+            flash: Flash::default(),
+            wheel: 0.,
         }
     }
 }

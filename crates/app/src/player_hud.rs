@@ -32,7 +32,8 @@ pub fn subs_hud(state: &PlayerState) -> Div {
     )
 }
 
-fn hud(state: &PlayerState, icon_name: &str, text: String, opacity: f32) -> Div {
+/// Cardul unui mesaj; îl folosesc și mesajele tastelor în plus (`player_flash.rs`).
+pub fn hud(state: &PlayerState, icon_name: &str, text: String, opacity: f32) -> Div {
     let card = div()
         .flex()
         .items_center()

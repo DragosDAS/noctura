@@ -32,6 +32,14 @@ impl Video {
         self.command(&["seek", &format!("{seconds:.2}"), "absolute"]);
     }
 
+    /// Un cadru înainte sau înapoi; mpv rămâne pe pauză după el.
+    pub fn step_frame(&self, forward: bool) {
+        match forward {
+            true => self.command(&["frame-step"]),
+            false => self.command(&["frame-back-step"]),
+        }
+    }
+
     pub fn position(&self) -> f64 {
         self.watched(TIME_POS)
     }

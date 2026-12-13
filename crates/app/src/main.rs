@@ -336,6 +336,7 @@ mod player_cursor;
 mod player_episodes;
 mod player_fill;
 mod player_finale;
+mod player_flash;
 #[cfg(target_os = "macos")]
 mod player_gl;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -368,6 +369,10 @@ mod player_gl_windows_target;
 mod player_hdr;
 mod player_hud;
 mod player_idle;
+mod player_keys_more;
+mod player_keys_steps;
+#[cfg(test)]
+mod player_keys_tests;
 mod player_menu_parts;
 mod player_mpv;
 mod player_mpv_audio;
@@ -409,6 +414,7 @@ mod player_subs_menu;
 mod player_top;
 mod player_video;
 mod player_volume;
+mod player_wheel;
 mod prefs;
 mod prefs_file;
 mod prefs_saved;
