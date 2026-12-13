@@ -6,6 +6,7 @@ use gpui::{
     Styled, Window, div, rgb,
 };
 
+use crate::card_menu_view::card_menu_layer;
 use crate::details::details_layer;
 use crate::focus_ring::focus_ring;
 use crate::home::home_screen;
@@ -62,6 +63,10 @@ impl Render for Noctura {
         };
         let root = match &self.details {
             Some(state) => root.child(details_layer(state, &self.details_focus, window, cx)),
+            None => root,
+        };
+        let root = match &self.card_menu {
+            Some(menu) => root.child(card_menu_layer(menu, window, cx)),
             None => root,
         };
         let root = match update_layer(self, window, cx) {

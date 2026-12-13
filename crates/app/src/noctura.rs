@@ -8,6 +8,7 @@ use noctura_library::Library;
 use noctura_torrent::{Engine, Network, Protection, Usage};
 
 use crate::cache_dir::{self, CacheDir};
+use crate::card_menu::CardMenu;
 use crate::catalog::{Featured, Item, Shelf};
 use crate::details::DetailsState;
 use crate::history::open_library;
@@ -55,6 +56,8 @@ pub struct Noctura {
     pub details: Option<DetailsState>,
     /// Fereastra de detalii ia focusul, ca Escape s-o închidă.
     pub details_focus: FocusHandle,
+    /// Meniul de la clic dreapta pe un card (`card_menu.rs`).
+    pub card_menu: Option<CardMenu>,
     /// Titlul din imaginea mare; `None` până găsim unul cu poză mare (`noctura_hero.rs`).
     pub featured: Option<Featured>,
     pub hero: HeroState,
@@ -152,6 +155,7 @@ impl Noctura {
             menu: None,
             details: None,
             details_focus: cx.focus_handle(),
+            card_menu: None,
             featured: None,
             hero: HeroState::default(),
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.

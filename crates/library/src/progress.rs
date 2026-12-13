@@ -5,6 +5,7 @@
 use rusqlite::{OptionalExtension, Row, params};
 
 use crate::Library;
+use crate::started::STARTED;
 
 /// De aici încolo filmul e văzut până la capăt.
 const FINISHED_AT: f64 = 0.9;
@@ -80,24 +81,26 @@ impl Library {
     }
 
     /// Unde ai rămas în titlu, oricare ar fi fișierul (torrentul) din care l-ai văzut:
-    /// ultimul fișier atins. `None` dacă titlul n-a fost pornit niciodată.
+    /// ultimul fișier atins. `None` dacă titlul n-a fost pornit niciodată sau a fost
+    /// întors la început (`started.rs`).
     pub fn title_progress(
         &self,
         source: &str,
         source_id: &str,
     ) -> anyhow::Result<Option<Progress>> {
+        let sql = format!(
+            "SELECT p.position_s, m.duration_s, p.finished
+             FROM watch_progress p
+             JOIN media_files m ON m.id = p.media_file_id
+             JOIN titles t ON t.id = m.title_id
+             WHERE t.source = ?1 AND t.source_id = ?2 AND {STARTED}
+             ORDER BY p.updated_at DESC, p.media_file_id DESC LIMIT 1"
+        );
         let found = self
             .conn
-            .query_row(
-                "SELECT p.position_s, m.duration_s, p.finished
-                 FROM watch_progress p
-                 JOIN media_files m ON m.id = p.media_file_id
-                 JOIN titles t ON t.id = m.title_id
-                 WHERE t.source = ?1 AND t.source_id = ?2
-                 ORDER BY p.updated_at DESC, p.media_file_id DESC LIMIT 1",
-                params![source, source_id],
-                |row| Progress::from_row(row, 0),
-            )
+            .query_row(&sql, params![source, source_id], |row| {
+                Progress::from_row(row, 0)
+            })
             .optional()?;
         Ok(found)
     }

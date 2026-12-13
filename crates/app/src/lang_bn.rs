@@ -255,6 +255,15 @@ const PAIRS: &[(&str, &str)] = &[
     ("≈ {} min", "≈ {} মিনিট"),
     ("Încă nu l-ai văzut", "এখনো দেখা হয়নি"),
     ("Văzut", "দেখা হয়েছে"),
+    ("Detalii", "বিস্তারিত"),
+    (
+        "Scoate din „Continuă vizionarea”",
+        "“দেখা চালিয়ে যান” থেকে সরান",
+    ),
+    ("Marchează ca văzut", "দেখা হয়েছে হিসেবে চিহ্নিত করুন"),
+    ("Marchează ca nevăzut", "দেখা হয়নি হিসেবে চিহ্নিত করুন"),
+    ("Adaugă în Lista mea", "আমার তালিকায় যোগ করুন"),
+    ("Scoate din Lista mea", "আমার তালিকা থেকে সরান"),
     ("Se caută variante…", "সংস্করণ খোঁজা হচ্ছে…"),
     (
         "Niciun add-on nu are o variantă pentru acest episod.",

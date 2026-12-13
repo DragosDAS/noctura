@@ -264,6 +264,12 @@ const PAIRS: &[(&str, &str)] = &[
     ("≈ {} min", "≈ {} 分"),
     ("Încă nu l-ai văzut", "未視聴"),
     ("Văzut", "視聴済み"),
+    ("Detalii", "詳細"),
+    ("Scoate din „Continuă vizionarea”", "「続きを観る」から削除"),
+    ("Marchează ca văzut", "視聴済みにする"),
+    ("Marchează ca nevăzut", "未視聴にする"),
+    ("Adaugă în Lista mea", "マイリストに追加"),
+    ("Scoate din Lista mea", "マイリストから削除"),
     ("Se caută variante…", "バージョンを検索中…"),
     (
         "Niciun add-on nu are o variantă pentru acest episod.",

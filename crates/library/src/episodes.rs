@@ -6,6 +6,7 @@ use rusqlite::params;
 
 use crate::Library;
 use crate::progress::Progress;
+use crate::started::STARTED;
 
 pub struct EpisodeSeen {
     /// Lipsește la capitolele fără sezoane („Cap. 4”).
@@ -17,14 +18,16 @@ pub struct EpisodeSeen {
 impl Library {
     /// Episoadele începute ale titlului, cel atins ultimul primul.
     pub fn episodes_seen(&self, source: &str, source_id: &str) -> anyhow::Result<Vec<EpisodeSeen>> {
-        let mut query = self.conn.prepare(
+        // Un episod întors la 0 și nevăzut e ca nepornit (`started.rs`).
+        let sql = format!(
             "SELECT m.season, m.episode, p.position_s, m.duration_s, p.finished
              FROM watch_progress p
              JOIN media_files m ON m.id = p.media_file_id
              JOIN titles t ON t.id = m.title_id
-             WHERE t.source = ?1 AND t.source_id = ?2 AND m.episode IS NOT NULL
-             ORDER BY p.updated_at DESC, p.media_file_id DESC",
-        )?;
+             WHERE t.source = ?1 AND t.source_id = ?2 AND m.episode IS NOT NULL AND {STARTED}
+             ORDER BY p.updated_at DESC, p.media_file_id DESC"
+        );
+        let mut query = self.conn.prepare(&sql)?;
         let rows = query.query_map(params![source, source_id], |row| {
             Ok(EpisodeSeen {
                 season: row.get(0)?,

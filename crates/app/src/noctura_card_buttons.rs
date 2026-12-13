@@ -1,6 +1,7 @@
 //! Butoanele rotunde de pe un card, la hover: ▶ pornește titlul, ca „Redă” din
-//! imaginea mare, iar + îl pune în „Lista mea”. Click în rest pe card deschide
-//! detaliile (`card.rs`); fără butoane adevărate, și ▶ deschidea doar detaliile.
+//! imaginea mare, iar + îl pune în „Lista mea” (meniul de la clic dreapta îl poate
+//! și scoate). Click în rest pe card deschide detaliile (`card.rs`); fără butoane
+//! adevărate, și ▶ deschidea doar detaliile.
 
 use gpui::{Context, Window};
 
@@ -32,6 +33,15 @@ impl Noctura {
         self.note_listed(&item, true);
         self.queue_list(&item, true);
         self.my_list.push(item);
+        my_list_disk::save(&self.my_list);
+        cx.notify();
+    }
+
+    /// „Scoate din Lista mea”, din meniul de la clic dreapta pe card.
+    pub fn unlist_card(&mut self, item: Item, cx: &mut Context<Self>) {
+        self.note_listed(&item, false);
+        self.queue_list(&item, false);
+        self.my_list.retain(|kept| kept.id != item.id);
         my_list_disk::save(&self.my_list);
         cx.notify();
     }

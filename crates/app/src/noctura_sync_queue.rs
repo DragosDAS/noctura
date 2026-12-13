@@ -1,6 +1,6 @@
 //! Schimbările de aici puse la coadă pentru celelalte dispozitive, chiar din
-//! locurile unde se întâmplă: ieșirea din player, „Lista mea”, semnalele de gust,
-//! formularul de profil. Cât dispozitivul nu e legat, nu se pune nimic. Cheile
+//! locurile unde se întâmplă: ieșirea din player, meniul unui card, „Lista mea”,
+//! semnalele de gust, formularul de profil. Cât dispozitivul nu e legat, nu se pune nimic. Cheile
 //! primesc în față `uid`-ul profilului de acum, ca pe server să nu se amestece.
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -46,6 +46,21 @@ impl Noctura {
         };
         if let Ok(Some(synced)) = library.synced_file(file_id) {
             self.queue_sync(progress_item(&synced));
+        }
+    }
+
+    /// Mai multe poziții schimbate de mână deodată, trimise ca după o ieșire din player.
+    pub fn queue_files(&mut self, ids: &[i64]) {
+        let mut items = Vec::new();
+        if let Some(library) = &self.library {
+            for id in ids {
+                if let Ok(Some(synced)) = library.synced_file(*id) {
+                    items.push(progress_item(&synced));
+                }
+            }
+        }
+        for item in items {
+            self.queue_sync(item);
         }
     }
 

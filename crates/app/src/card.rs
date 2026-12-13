@@ -7,6 +7,7 @@ use gpui::{
     StyledImage, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
+use crate::card_menu_hook::{control_click, with_card_menu};
 use crate::card_parts::{
     hover_buttons, out_of_cache_badge, progress_bar, round_button, title_and_info,
 };
@@ -24,7 +25,8 @@ pub const RADIUS: f32 = 8.;
 /// Click pe card deschide fereastra de detalii a titlului (▶ și + au acțiunile
 /// lor, `noctura_card_buttons.rs`). Un titlu
 /// început („Continuă vizionarea”) pornește direct de unde ai rămas, ca pe Netflix
-/// (poziția o ia `Noctura::start_movie` din istoric).
+/// (poziția o ia `Noctura::start_movie` din istoric). Clic dreapta deschide meniul
+/// cardului (`card_menu.rs`).
 pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let item = c.item.clone();
     let started = c.watched.is_some();
@@ -38,7 +40,7 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     // așa că fiecare strat își rotunjește singur colțurile. Pozele sunt decupate
     // dinainte la 16:9 (`thumbs_wide.rs`), ca `Cover` să nu le mărească peste
     // marginea cardului: atunci colțurile lor rotunjite ar cădea în afară.
-    let mut el = div()
+    let el = div()
         .id(c.item.id.clone())
         .group("card")
         .relative()
@@ -49,12 +51,16 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
         .rounded(px(RADIUS))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_press(
-            cx.listener(move |noctura, _: &ClickEvent, window, cx| match started {
+        .on_press(cx.listener(move |noctura, event: &ClickEvent, window, cx| {
+            if control_click(event) {
+                return;
+            }
+            match started {
                 true => noctura.play(item.clone(), window, cx),
                 false => noctura.open_details(item.clone(), window, cx),
-            }),
-        );
+            }
+        }));
+    let mut el = with_card_menu(el, c.item.clone(), started, false, cx);
     // Cât miniatura se descarcă, fundalul pulsează sub titlu (`skeleton.rs`);
     // una care n-a putut fi adusă lasă doar fundalul și titlul.
     match card_image(&c.item.art) {

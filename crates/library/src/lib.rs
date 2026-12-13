@@ -6,12 +6,14 @@
 mod chosen;
 mod episodes;
 mod known;
+mod marks;
 mod migrate;
 mod old_name;
 mod progress;
 mod resume;
 mod retag;
 mod speeds;
+mod started;
 mod synced;
 mod watch;
 
@@ -23,6 +25,8 @@ mod tests_chosen;
 mod tests_episodes;
 #[cfg(test)]
 mod tests_known;
+#[cfg(test)]
+mod tests_marks;
 #[cfg(test)]
 mod tests_speeds;
 #[cfg(test)]

@@ -1,5 +1,6 @@
 //! Rândul „Continuă vizionarea”: titlurile începute și nevăzute până la capăt,
-//! cele atinse cel mai de curând primele. La un serial, cardul e al episodului
+//! cele atinse cel mai de curând primele. Un fișier întors la 0 (`marks.rs`) nu
+//! mai e început, deci nu apare. La un serial, cardul e al episodului
 //! atins ultimul, deci fiecare rând spune și fișierul, cu episodul lui.
 
 use rusqlite::{Row, params};
@@ -30,7 +31,7 @@ impl Library {
              FROM watch_progress p
              JOIN media_files m ON m.id = p.media_file_id
              JOIN titles t ON t.id = m.title_id
-             WHERE p.finished = 0
+             WHERE p.finished = 0 AND p.position_s > 0
              ORDER BY p.updated_at DESC, p.media_file_id DESC",
         )?;
         let rows = query.query_map(params![], resume_of)?;

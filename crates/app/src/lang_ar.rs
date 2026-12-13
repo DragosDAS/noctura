@@ -246,6 +246,15 @@ const PAIRS: &[(&str, &str)] = &[
     ("≈ {} min", "≈ {} دقيقة"),
     ("Încă nu l-ai văzut", "لم تشاهده بعد"),
     ("Văzut", "تمت المشاهدة"),
+    ("Detalii", "التفاصيل"),
+    (
+        "Scoate din „Continuă vizionarea”",
+        "إزالة من «متابعة المشاهدة»",
+    ),
+    ("Marchează ca văzut", "وضع علامة «تمت المشاهدة»"),
+    ("Marchează ca nevăzut", "وضع علامة «لم تتم المشاهدة»"),
+    ("Adaugă în Lista mea", "إضافة إلى قائمتي"),
+    ("Scoate din Lista mea", "إزالة من قائمتي"),
     ("Se caută variante…", "جارٍ البحث عن نسخ…"),
     (
         "Niciun add-on nu are o variantă pentru acest episod.",

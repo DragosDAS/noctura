@@ -40,6 +40,11 @@ mod cache_dir;
 #[cfg(test)]
 mod cache_dir_tests;
 mod card;
+mod card_menu;
+#[cfg(test)]
+mod card_menu_tests;
+mod card_menu_hook;
+mod card_menu_view;
 mod card_parts;
 mod catalog;
 mod catalog_pages;
@@ -206,6 +211,7 @@ mod noctura_archive_off;
 mod noctura_cache;
 mod noctura_cache_clear;
 mod noctura_card_buttons;
+mod noctura_card_menu;
 mod noctura_chosen;
 mod noctura_crossfade;
 mod noctura_cache_check;
@@ -235,6 +241,7 @@ mod noctura_history;
 mod noctura_home;
 mod noctura_home_search;
 mod noctura_ip_check;
+mod noctura_marks;
 mod noctura_meta;
 mod noctura_movie;
 mod noctura_movie_addon;

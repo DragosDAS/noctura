@@ -8,6 +8,7 @@ use gpui::{
 };
 
 use crate::card::RADIUS;
+use crate::card_menu_hook::{control_click, with_card_menu};
 use crate::card_parts::{hover_buttons, progress_bar, round_button, title_and_info};
 use crate::catalog::{Card, Item};
 use crate::focus_press::OnPress;
@@ -30,7 +31,7 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Statef
     let item = card.item.clone();
 
     // Fiecare strat își rotunjește colțurile, ca în `card::card`.
-    let mut el = div()
+    let el = div()
         .id(("series-card", index))
         .group("series-card")
         .relative()
@@ -41,9 +42,13 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Statef
         .rounded(px(RADIUS))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_press(cx.listener(move |noctura, _: &ClickEvent, window, cx| {
-            noctura.open_show(item.clone(), None, window, cx)
+        .on_press(cx.listener(move |noctura, event: &ClickEvent, window, cx| {
+            if !control_click(event) {
+                noctura.open_show(item.clone(), None, window, cx)
+            }
         }));
+    let resumable = card.watched.is_some();
+    let mut el = with_card_menu(el, card.item.clone(), resumable, true, cx);
     // Cât poza e pe drum, fundalul pulsează, ca în `card::card`.
     match card_image(&card.item.art) {
         Some(picture) => {
