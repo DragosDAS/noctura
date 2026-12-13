@@ -8,6 +8,7 @@ use gpui::Context;
 
 use crate::catalog::{Item, Origin};
 use crate::cinemeta::NAME;
+use crate::episode_minutes::add_episode_minutes;
 use crate::lang::current;
 use crate::noctura::Noctura;
 use crate::title_meta::Meta;
@@ -37,6 +38,7 @@ impl Noctura {
             let mut meta = load_meta(http.clone(), ask).await;
             if let Ok(meta) = &mut meta {
                 localize(&http, meta, lang).await;
+                add_episode_minutes(&http, meta).await;
             }
             let _ = answer.send(meta);
         });

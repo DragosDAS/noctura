@@ -51,6 +51,7 @@ impl Noctura {
             rating: meta.rating,
             // Rămân cele știute (`Taste::learn` completează din ele).
             studios: Vec::new(),
+            minutes: meta.minutes,
         };
         self.taste.learn(film);
         self.save_taste_soon();

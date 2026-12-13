@@ -111,6 +111,7 @@ fn cached_movies() -> MoviesState {
         poster: Some("https://example.org/p.jpg".to_string()),
         genres: vec!["drama".to_string()],
         rating: Some(7.8),
+        minutes: None,
     });
     movies
 }
@@ -123,6 +124,7 @@ fn film(id: &str) -> Card {
         poster: None,
         genres: Vec::new(),
         rating: None,
+        minutes: None,
     })
 }
 

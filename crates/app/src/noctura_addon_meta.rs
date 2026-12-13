@@ -7,6 +7,7 @@ use gpui::Context;
 use noctura_addons::Addon;
 
 use crate::catalog::Item;
+use crate::episode_minutes::add_episode_minutes;
 use crate::lang::current;
 use crate::noctura::Noctura;
 use crate::stremio_cache::load_stremio;
@@ -28,6 +29,7 @@ impl Noctura {
             let mut meta = found.map(|found| meta_of(&found, &addon.manifest.name));
             if let Ok(meta) = &mut meta {
                 localize(&http, meta, lang).await;
+                add_episode_minutes(&http, meta).await;
             }
             let _ = answer.send(meta);
         });

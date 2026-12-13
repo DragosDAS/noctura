@@ -22,6 +22,8 @@ pub struct Film {
     pub rating: Option<f32>,
     /// Companiile de producție („Marvel Studios”, „Pixar”); Cinemeta nu le dă.
     pub studios: Vec<String>,
+    /// Durata în minute, de la Cinemeta; la seriale poate fi a tuturor episoadelor.
+    pub minutes: Option<u32>,
 }
 
 impl Film {
@@ -41,6 +43,7 @@ impl Film {
         }
         self.year = self.year.or(other.year);
         self.rating = self.rating.or(other.rating);
+        self.minutes = self.minutes.or(other.minutes);
         if self.poster.is_none() {
             self.poster = other.poster.clone();
         }

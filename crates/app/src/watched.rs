@@ -1,10 +1,12 @@
 //! Textele despre unde ai rămas într-un titlu: „Ai rămas la 6:12” pe Acasă,
-//! „Rămas 8 min” pe card și „8 min rămase” în fereastra de detalii. Se scriu la
-//! desenare, din cifrele din istoric, ca să iasă în limba aleasă chiar atunci.
+//! „Rămas 8 min” sau „Rămas 1 h 20 min” pe card și „8 min rămase” în fereastra de
+//! detalii. Se scriu la desenare, din cifrele din istoric, ca să iasă în limba aleasă
+//! chiar atunci.
 
 use noctura_library::Progress;
 
 use crate::catalog::Watched;
+use crate::duration_text::duration;
 use crate::lang::tr;
 use crate::player_progress::clock;
 
@@ -33,10 +35,10 @@ impl Watched {
     }
 
     pub fn left_on_card(&self) -> String {
-        tr("Rămas {} min").replace("{}", &self.minutes_left().to_string())
+        tr("Rămas {}").replace("{}", &duration(self.minutes_left()))
     }
 
     pub fn left_in_details(&self) -> String {
-        tr("{} min rămase").replace("{}", &self.minutes_left().to_string())
+        tr("{} rămase").replace("{}", &duration(self.minutes_left()))
     }
 }

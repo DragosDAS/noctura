@@ -121,7 +121,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Mai multe", "詳細情報"),
     ("Ai rămas la {}", "前回は {} まで視聴"),
     ("Continuă vizionarea", "続きを観る"),
-    ("Rămas {} min", "残り {} 分"),
+    ("Rămas {}", "残り {}"),
     ("Cap. {}", "第{}章"),
     ("{p}% · {v} · în player", "{p}% · {v} · プレーヤーで再生中"),
     ("Gata · trimite altora cu {u}", "完了 · {u} で共有中"),
@@ -201,7 +201,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("[Add-on de stream-uri]", "[ストリームアドオン]"),
     ("Mai multe ca acesta", "似た作品"),
     ("Licență", "ライセンス"),
-    ("{} min rămase", "残り {} 分"),
+    ("{} rămase", "残り {}"),
     // Căutare
     (
         "Caută filme, genuri sau studiouri",
@@ -261,7 +261,9 @@ const PAIRS: &[(&str, &str)] = &[
         "Nu am găsit episoadele acestui serial.",
         "このシリーズのエピソードが見つかりませんでした。",
     ),
-    ("≈ {} min", "≈ {} 分"),
+    ("{} min", "{} 分"),
+    ("{} h", "{} 時間"),
+    ("{} h {} min", "{} 時間 {} 分"),
     ("Încă nu l-ai văzut", "未視聴"),
     ("Văzut", "視聴済み"),
     ("Se caută variante…", "バージョンを検索中…"),

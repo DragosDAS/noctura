@@ -56,6 +56,7 @@ fn actor_films_join_the_pool_without_doubles() {
         poster: None,
         genres: Vec::new(),
         rating: None,
+        minutes: None,
     });
     movies
         .actor_films

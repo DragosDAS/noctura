@@ -5,6 +5,7 @@
 use gpui::SharedString;
 
 use crate::catalog::{Art, Card, Item, Origin};
+use crate::duration_text::year_and_length;
 use crate::found_cards::card_of;
 
 pub use noctura_core::film::Film;
@@ -26,10 +27,12 @@ pub fn film_card(film: &Film) -> Card {
         stream: None,
         episode: None,
     };
-    let info = match film.year {
-        Some(year) => SharedString::from(year.to_string()),
-        None => SharedString::default(),
+    // La seriale, durata de la Cinemeta poate fi a tuturor episoadelor; rămâne anul.
+    let minutes = match film.kind.as_str() {
+        "movie" => film.minutes,
+        _ => None,
     };
+    let info = SharedString::from(year_and_length(film.year, minutes));
     Card {
         item,
         info,

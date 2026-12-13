@@ -22,6 +22,7 @@ fn state() -> MoviesState {
             poster: None,
             genres: vec!["comedy".into(), "drama".into()],
             rating: None,
+            minutes: None,
         });
     }
     state

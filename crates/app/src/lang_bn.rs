@@ -118,7 +118,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Mai multe", "আরও তথ্য"),
     ("Ai rămas la {}", "আপনি {}-এ থেমেছিলেন"),
     ("Continuă vizionarea", "দেখা চালিয়ে যান"),
-    ("Rămas {} min", "{} মিনিট বাকি"),
+    ("Rămas {}", "{} বাকি"),
     ("Cap. {}", "অধ্যায় {}"),
     ("{p}% · {v} · în player", "{p}% · {v} · প্লেয়ারে"),
     (
@@ -198,7 +198,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("[Add-on de stream-uri]", "[স্ট্রিম অ্যাড-অন]"),
     ("Mai multe ca acesta", "এরকম আরও"),
     ("Licență", "লাইসেন্স"),
-    ("{} min rămase", "{} মিনিট বাকি"),
+    ("{} rămase", "{} বাকি"),
     // Căutare
     (
         "Caută filme, genuri sau studiouri",
@@ -252,7 +252,9 @@ const PAIRS: &[(&str, &str)] = &[
         "Nu am găsit episoadele acestui serial.",
         "এই সিরিজের পর্বগুলো খুঁজে পাওয়া যায়নি।",
     ),
-    ("≈ {} min", "≈ {} মিনিট"),
+    ("{} min", "{} মিনিট"),
+    ("{} h", "{} ঘণ্টা"),
+    ("{} h {} min", "{} ঘণ্টা {} মিনিট"),
     ("Încă nu l-ai văzut", "এখনো দেখা হয়নি"),
     ("Văzut", "দেখা হয়েছে"),
     ("Se caută variante…", "সংস্করণ খোঁজা হচ্ছে…"),

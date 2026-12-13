@@ -31,6 +31,7 @@ fn state() -> MoviesState {
         poster: None,
         genres: vec!["horror".into()],
         rating: None,
+        minutes: None,
     });
     state
 }

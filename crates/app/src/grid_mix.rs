@@ -45,6 +45,7 @@ pub fn movie_mix(
             poster: film.poster.clone(),
             genres: genres_of(&film.genres, defs),
             rating: film.rating,
+            minutes: film.minutes,
         };
         scored.push((score + LUCK * jitter(seed, &film.id), movie));
     }

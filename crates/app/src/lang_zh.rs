@@ -115,7 +115,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Mai multe", "详细信息"),
     ("Ai rămas la {}", "上次看到 {}"),
     ("Continuă vizionarea", "继续观看"),
-    ("Rămas {} min", "剩余 {} 分钟"),
+    ("Rămas {}", "剩余 {}"),
     ("Cap. {}", "第 {} 章"),
     ("{p}% · {v} · în player", "{p}% · {v} · 播放中"),
     ("Gata · trimite altora cu {u}", "已完成 · 正在以 {u} 分享"),
@@ -189,7 +189,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("[Add-on de stream-uri]", "[流媒体插件]"),
     ("Mai multe ca acesta", "更多类似内容"),
     ("Licență", "许可"),
-    ("{} min rămase", "剩余 {} 分钟"),
+    ("{} rămase", "剩余 {}"),
     // Căutare
     (
         "Caută filme, genuri sau studiouri",
@@ -243,7 +243,9 @@ const PAIRS: &[(&str, &str)] = &[
         "Nu am găsit episoadele acestui serial.",
         "找不到这部剧集的分集。",
     ),
-    ("≈ {} min", "≈ {} 分钟"),
+    ("{} min", "{} 分钟"),
+    ("{} h", "{} 小时"),
+    ("{} h {} min", "{} 小时 {} 分钟"),
     ("Încă nu l-ai văzut", "尚未观看"),
     ("Văzut", "已观看"),
     ("Se caută variante…", "正在查找版本…"),

@@ -118,7 +118,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Mai multe", "Plus d’infos"),
     ("Ai rămas la {}", "Vous vous êtes arrêté à {}"),
     ("Continuă vizionarea", "Reprendre la lecture"),
-    ("Rămas {} min", "{} min restantes"),
+    ("Rămas {}", "{} restantes"),
     ("Cap. {}", "Chap. {}"),
     ("{p}% · {v} · în player", "{p} % · {v} · dans le lecteur"),
     ("Gata · trimite altora cu {u}", "Terminé · partage sur {u}"),
@@ -198,7 +198,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("[Add-on de stream-uri]", "[Add-on de flux]"),
     ("Mai multe ca acesta", "Titres similaires"),
     ("Licență", "Licence"),
-    ("{} min rămase", "{} min restantes"),
+    ("{} rămase", "{} restantes"),
     // Căutare
     (
         "Caută filme, genuri sau studiouri",
@@ -261,7 +261,9 @@ const PAIRS: &[(&str, &str)] = &[
         "Nu am găsit episoadele acestui serial.",
         "Impossible de trouver les épisodes de cette série.",
     ),
-    ("≈ {} min", "≈ {} min"),
+    ("{} min", "{} min"),
+    ("{} h", "{} h"),
+    ("{} h {} min", "{} h {} min"),
     ("Încă nu l-ai văzut", "Pas encore vu"),
     ("Văzut", "Vu"),
     ("Se caută variante…", "Recherche de versions…"),

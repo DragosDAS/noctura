@@ -10,6 +10,7 @@ use gpui::SharedString;
 
 use crate::catalog::{Art, Card, Item, Origin};
 use crate::discover_fetch::FoundRow;
+use crate::duration_text::year_and_length;
 use crate::film::Film;
 use crate::found_cards::card_of;
 use crate::home_mix::rotated;
@@ -159,10 +160,7 @@ pub fn addon_card(movie: &AddonMovie) -> Card {
         stream: None,
         episode: None,
     };
-    let info = match movie.year {
-        Some(year) => SharedString::from(year.to_string()),
-        None => SharedString::default(),
-    };
+    let info = SharedString::from(year_and_length(movie.year, movie.minutes));
     Card {
         item,
         info,

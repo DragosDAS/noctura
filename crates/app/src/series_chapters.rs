@@ -9,8 +9,8 @@ use gpui::{
 
 use crate::anim::fade_up_after;
 use crate::focus_press::OnPress;
-use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::series_minutes::episode_length;
 use crate::series_note::{Note, note};
 use crate::series_show::Show;
 use crate::series_thumb::thumbnail;
@@ -56,15 +56,7 @@ fn episode_row(
         true => rgb(0x1B2234),
         false => rgba(0x00000000),
     };
-    let minutes = match (
-        episode.minutes,
-        show.meta.as_ref().and_then(|meta| meta.minutes),
-    ) {
-        (Some(minutes), _) | (None, Some(minutes)) => {
-            tr("≈ {} min").replace("{}", &minutes.to_string())
-        }
-        (None, None) => String::new(),
-    };
+    let minutes = episode_length(show.meta.as_ref(), episode);
     let text = div()
         .flex_1()
         .min_w(px(0.))

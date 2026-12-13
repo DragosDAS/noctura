@@ -1,5 +1,5 @@
 //! Cataloagele Cinemeta pe genuri dau pentru fiecare titlu mult mai mult decât
-//! citește `noctura_addons::Preview`: actorii, regizorii și nota IMDb. Le citim aici
+//! citește `noctura_addons::Preview`: actorii, regizorii, nota IMDb și durata. Le citim aici
 //! direct din JSON, ca motorul de recomandări să aibă trăsăturile fără să ceară
 //! detaliile fiecărui film în parte.
 
@@ -28,6 +28,7 @@ struct RichMeta {
     cast: Option<Loose>,
     director: Option<Loose>,
     imdb_rating: Option<Loose>,
+    runtime: Option<Loose>,
 }
 
 /// Titlurile paginii; cele fără id sau nume se sar.
@@ -51,6 +52,7 @@ pub fn parse_rich(body: &str, kind: &str) -> anyhow::Result<Vec<Film>> {
             directors: all(meta.director.as_ref()),
             rating: rating.and_then(|text| text.parse().ok()),
             studios: Vec::new(),
+            minutes: meta.runtime.as_ref().and_then(Loose::minutes),
         });
     }
     Ok(films)

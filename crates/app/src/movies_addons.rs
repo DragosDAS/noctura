@@ -39,6 +39,7 @@ fn to_movies(previews: &[Preview], defs: &[GenreDef]) -> Vec<AddonMovie> {
             poster: preview.poster.clone(),
             genres: genres_of(&preview.genre_list(), defs),
             rating: preview.rating(),
+            minutes: preview.minutes(),
         });
     }
     movies

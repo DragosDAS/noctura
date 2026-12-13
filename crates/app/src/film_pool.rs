@@ -50,6 +50,7 @@ pub fn addon_film(movie: &AddonMovie, defs: &[GenreDef]) -> Film {
         poster: movie.poster.clone(),
         genres: stremio_names(&movie.genres, defs),
         rating: movie.rating,
+        minutes: movie.minutes,
         ..Film::default()
     }
 }

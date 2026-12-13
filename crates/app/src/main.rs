@@ -76,6 +76,10 @@ mod disk_name;
 mod downloads_words;
 #[cfg(test)]
 mod downloads_words_tests;
+mod duration_text;
+#[cfg(test)]
+mod duration_text_tests;
+mod episode_minutes;
 mod episode_ref;
 mod era_rows;
 mod favorite_actors;
@@ -449,6 +453,9 @@ mod series_dialog;
 mod series_header;
 mod series_list;
 mod series_next;
+mod series_minutes;
+#[cfg(test)]
+mod series_minutes_tests;
 mod series_note;
 mod series_show;
 #[cfg(test)]
@@ -638,6 +645,7 @@ mod window_saved;
 use noctura_core::{
     archive, archive_meta, archive_text, archive_title, chapters, jitter, lang_audio,
     opensubtitles, pick, pick_group, pick_text, profile, rank, subsro, thumb, tmdb,
+    tmdb_episodes,
 };
 
 use gpui::{App, AppContext, Application};

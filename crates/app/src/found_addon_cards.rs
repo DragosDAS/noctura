@@ -6,6 +6,7 @@ use gpui::SharedString;
 use noctura_addons::Preview;
 
 use crate::catalog::{Art, Card, Item, Origin};
+use crate::duration_text::year_and_length;
 
 /// Mai puține decât de la archive.org: sunt potriviri după nume, nu o listă lungă.
 const MOST: usize = 24;
@@ -20,7 +21,7 @@ pub fn addon_cards(previews: &[Preview]) -> Vec<Card> {
         }
         cards.push(Card {
             item: addon_item(preview),
-            info: year_text(preview.year()),
+            info: info_of(preview),
             watched: None,
             out_of_cache: false,
             rating: None,
@@ -44,9 +45,11 @@ fn addon_item(preview: &Preview) -> Item {
     }
 }
 
-fn year_text(year: Option<u32>) -> SharedString {
-    match year {
-        Some(year) => year.to_string().into(),
-        None => SharedString::default(),
-    }
+/// Anul și, la filme, durata; la seriale durata poate fi a tuturor episoadelor.
+fn info_of(preview: &Preview) -> SharedString {
+    let minutes = match preview.kind.as_str() {
+        "movie" => preview.minutes(),
+        _ => None,
+    };
+    year_and_length(preview.year(), minutes).into()
 }

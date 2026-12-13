@@ -37,6 +37,9 @@ pub struct AddonMovie {
     /// Nota IMDb, când catalogul o dă; cache-urile vechi n-o au.
     #[serde(default)]
     pub rating: Option<f32>,
+    /// Durata, pentru card; cache-urile vechi n-o au.
+    #[serde(default)]
+    pub minutes: Option<u32>,
 }
 
 /// Genurile și ce s-a găsit data trecută. Un cache lipsă sau stricat e doar gol.

@@ -62,5 +62,6 @@ pub fn film_of(imdb: &str, meta: &Meta, studio: &str) -> Film {
         directors: meta.directors(),
         rating: rating.and_then(|text| text.parse().ok()),
         studios: vec![studio.to_string()],
+        minutes: meta.minutes(),
     }
 }
