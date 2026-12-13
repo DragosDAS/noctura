@@ -190,6 +190,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     // Fereastra de detalii
     ("Redă de la {}", "{} から再生"),
+    ("De la început", "最初から"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "ディスクに保存済み。自動では削除されません",

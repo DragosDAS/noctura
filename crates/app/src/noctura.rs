@@ -102,6 +102,8 @@ pub struct Noctura {
     /// Candidații lăsați de „Redă” pentru cursa filmului care pornește acum
     /// (`noctura_race.rs`); îi ia `load_addon_movie`, deci rămân aici doar o clipă.
     pub racers: Vec<Candidate>,
+    /// „De la început”, până se deschide playerul (`noctura_start_over.rs`).
+    pub start_over: Option<crate::noctura_start_over::StartOver>,
     /// Ce titlu e în spatele fiecărui torrent pornit, după info hash (`noctura_downloads.rs`).
     pub torrent_titles: Vec<(String, Item)>,
     /// Numărul ultimei deschideri a meniului de descărcări.
@@ -182,6 +184,7 @@ impl Noctura {
             protection_seen: Protection::Direct,
             addons: Vec::new(),
             racers: Vec::new(),
+            start_over: None,
             torrent_titles: Vec::new(),
             downloads_watch: 0,
             home_server: crate::home_server::HomeServer::new(cx),

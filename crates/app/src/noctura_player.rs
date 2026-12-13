@@ -7,6 +7,7 @@ use gpui::{Context, Window};
 use crate::player_fill::use_fill;
 use crate::catalog::Item;
 use crate::noctura::{Noctura, Screen};
+use crate::noctura_start_over::applies;
 use crate::player::PlayerState;
 use crate::player_video::Video;
 
@@ -15,6 +16,8 @@ impl Noctura {
     /// la ecranul de unde s-a pornit.
     pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
         let back_to = self.screen;
+        // „De la început” ține doar pentru titlul cerut; orice pornire o consumă.
+        let from_start = applies(self.start_over.take(), &item);
         self.recheck_films_folder();
         let subtitles = self.subtitle_target(&item);
         let later = match subtitles {
@@ -23,6 +26,10 @@ impl Noctura {
         };
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
+        // Ca după „Altă sursă”: `start_movie` pornește de aici, nu din istoric.
+        if from_start {
+            player.start_from = Some(0.);
+        }
         player.use_sound(self.prefs.volume, self.prefs.muted);
         use_fill(&mut player, self.prefs.fill);
         if let Some(video) = &player.video {

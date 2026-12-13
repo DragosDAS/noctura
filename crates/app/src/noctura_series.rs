@@ -47,6 +47,8 @@ impl Noctura {
 
     pub fn close_series(&mut self, cx: &mut Context<Self>) {
         self.series.open = None;
+        // Ca la detalii: un „De la început” care aștepta sursele se uită.
+        self.start_over = None;
         cx.notify();
     }
 

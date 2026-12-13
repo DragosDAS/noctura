@@ -1,5 +1,5 @@
 //! Partea de sus a ferestrei serialului: fundalul (de la Cinemeta sau imaginea
-//! titlului), butonul X, titlul, „Continuă” și butonul „Păstrează pe disc”.
+//! titlului), butonul X, titlul, „Continuă”, „De la început” și „Păstrează pe disc”.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
@@ -7,6 +7,7 @@ use gpui::{
 };
 
 use crate::anim::fade;
+use crate::details_start_over::series_start_over;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
@@ -64,6 +65,9 @@ fn info(noctura: &Noctura, show: &Show, cx: &mut Context<Noctura>) -> Div {
         .any(|id| id.as_str() == show.item.id.as_ref());
     let mut buttons = div().flex().flex_wrap().items_center().gap(px(12.));
     if let Some(button) = continue_button(show, cx) {
+        buttons = buttons.child(button);
+    }
+    if let Some(button) = series_start_over(show, cx) {
         buttons = buttons.child(button);
     }
     let title = match &show.meta {

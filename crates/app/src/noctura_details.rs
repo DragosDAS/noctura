@@ -31,6 +31,8 @@ impl Noctura {
 
     pub fn close_details(&mut self, cx: &mut Context<Self>) {
         self.details = None;
+        // Un „De la început” care încă aștepta variantele nu mai pornește nimic.
+        self.start_over = None;
         cx.notify();
     }
 

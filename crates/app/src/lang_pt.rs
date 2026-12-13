@@ -193,6 +193,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     // Fereastra de detalii
     ("Redă de la {}", "Assistir a partir de {}"),
+    ("De la început", "Do início"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "Mantido no disco, nunca é apagado automaticamente",

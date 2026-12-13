@@ -1,5 +1,6 @@
-//! Butoanele din fereastra de detalii: „Redă”, „Lista mea” (+ / ✓), 👍 / 👎
-//! (`details_thumbs.rs`) și „Păstrează pe disc”, care oprește ștergerea automată din cache.
+//! Butoanele din fereastra de detalii: „Redă”, „De la început” la un film început
+//! (`details_start_over.rs`), „Lista mea” (+ / ✓), 👍 / 👎 (`details_thumbs.rs`) și
+//! „Păstrează pe disc”, care oprește ștergerea automată din cache.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
@@ -7,6 +8,7 @@ use gpui::{
 
 use crate::anim::slide_in;
 use crate::details::DetailsState;
+use crate::details_start_over::{Restart, start_over_button};
 use crate::details_streams::nothing_to_play;
 use crate::details_thumbs::thumbs;
 use crate::details_toggle::round_toggle;
@@ -14,6 +16,7 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::noctura_start_over::worth_starting_over;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 
 pub fn buttons(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
@@ -65,11 +68,22 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     )
     .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.toggle_keep(cx)));
 
+    // Doar la un film început, și doar dacă „Redă” chiar poate porni ceva.
+    let started = match state.details.watched {
+        Some(watched) => worth_starting_over(watched.position_s, false),
+        None => false,
+    };
+    let start_over = match started && !nothing_to_play(state) {
+        true => Some(start_over_button(Restart::Details, cx)),
+        false => None,
+    };
+
     let mut row = div()
         .flex()
         .items_center()
         .gap(px(12.))
         .child(play)
+        .children(start_over)
         .child(list)
         .child(thumbs(state, cx))
         .child(keep);

@@ -178,6 +178,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     // Fereastra de detalii
     ("Redă de la {}", "从 {} 开始播放"),
+    ("De la început", "从头开始"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "保留在磁盘上，不会自动删除",

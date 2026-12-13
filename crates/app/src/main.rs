@@ -60,6 +60,7 @@ mod details_nothing_tests;
 mod details_pick;
 mod details_quality;
 mod details_similar;
+mod details_start_over;
 mod details_stream_facts;
 mod details_stream_row;
 mod details_streams;
@@ -274,6 +275,9 @@ mod noctura_shelves;
 mod noctura_shortcuts;
 mod noctura_source_switch;
 mod noctura_speeds;
+mod noctura_start_over;
+#[cfg(test)]
+mod noctura_start_over_tests;
 mod noctura_streams;
 mod noctura_studio_films;
 mod noctura_studios;
