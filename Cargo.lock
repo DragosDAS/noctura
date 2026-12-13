@@ -4654,6 +4654,7 @@ name = "noctura"
 version = "0.1.30"
 dependencies = [
  "anyhow",
+ "ashpd 0.11.1",
  "base64 0.22.1",
  "block2",
  "core-foundation 0.10.0",

@@ -80,6 +80,9 @@ objc2-media-player = { version = "0.3", default-features = false, features = ["s
 # încarcă la pornire, ca aplicația să meargă și pe sisteme fără el.
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
 libloading = "0.8"
+# Ecranul aprins cât rulează filmul (`screen_awake_linux.rs`), prin portalul Inhibit.
+# Aceeași versiune și același executor ca în GPUI, deci nimic nou în Cargo.lock.
+ashpd = { version = "0.11", default-features = false, features = ["async-std"] }
 
 # Filmul desenat direct pe placa video pe Windows (`player_gl_windows.rs`): Direct3D 11
 # și OpenGL. Aceeași versiune ca în GPUI.

@@ -6,20 +6,12 @@
 
 use crate::player::PlayerState;
 
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+use crate::screen_awake_linux::{Hold, hold};
 #[cfg(target_os = "macos")]
 use crate::screen_awake_mac::{Hold, hold};
 #[cfg(windows)]
 use crate::screen_awake_windows::{Hold, hold};
-
-/// Pe Linux ar trebui portalul `org.freedesktop.portal.Inhibit`; deocamdată
-/// ecranul se poartă acolo ca înainte.
-#[cfg(not(any(target_os = "macos", windows)))]
-pub struct Hold;
-
-#[cfg(not(any(target_os = "macos", windows)))]
-fn hold() -> Option<Hold> {
-    None
-}
 
 /// Ține minte ce s-a cerut ultima dată, ca sistemul să fie întrebat doar la o
 /// schimbare, nu la fiecare cadru, și să nu reîncercăm la nesfârșit dacă refuză.

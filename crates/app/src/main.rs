@@ -436,6 +436,8 @@ mod row_slide;
 mod wheel_gesture_tests;
 mod search;
 mod screen_awake;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod screen_awake_linux;
 #[cfg(target_os = "macos")]
 mod screen_awake_mac;
 #[cfg(windows)]
