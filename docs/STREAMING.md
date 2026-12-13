@@ -106,7 +106,7 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   HDR10 and HLG films are shown as real HDR (`player_hdr.rs`). mpv still uses the
   old renderer, but it no longer tone-maps to SDR: `target-trc=pq`,
   `target-prim=display-p3` and `target-peak` set to the screen's current headroom
-  times 203 nits (SDR white), into half-float `CVPixelBuffer`s
+  times 100 nits (SDR white, as in Apple's players), into half-float `CVPixelBuffer`s
   (`player_gl_target.rs`). The window turns into an EDR layer only while such a
   film plays: half floats in extended Display P3, so the interface looks the same,
   and the GPUI shader turns PQ into values above 1.0 for the highlights. The

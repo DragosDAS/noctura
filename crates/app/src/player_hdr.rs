@@ -14,9 +14,11 @@ use gpui::Window;
 use crate::player_mpv::Video;
 use crate::player_mpv_watch::HDR_VIDEO;
 
-/// Albul SDR, în niți, ca în mpv (și ITU-R BT.2408). Shaderul din GPUI împarte la
-/// aceeași valoare când trece din PQ în valorile stratului EDR.
-const SDR_WHITE: f32 = 203.;
+/// Câți niți din film ajung albul obișnuit al ecranului: 100, ca la Apple (TV,
+/// QuickTime, Reference Mode pe XDR) și ca la masterizarea filmelor. Cu 203 (BT.2408,
+/// din televiziune) filmele ieșeau de două ori mai întunecate decât în aplicațiile
+/// Apple. Shaderul din GPUI împarte la aceeași valoare.
+const SDR_WHITE: f32 = 100.;
 
 /// La pornire, ecranul încă n-a urcat (spune 1.0): pornim de la cel mult atât,
 /// apoi urmăm ce spune ecranul.
