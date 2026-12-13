@@ -1,8 +1,9 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
-//! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Enter sare peste intro, Escape înapoi.
+//! Click pe film: pauză; dublu-click: ecran complet (`player_tap.rs`). Tastele: Space
+//! pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări, F ecran complet, Enter sare
+//! peste intro, Escape înapoi.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
@@ -31,6 +32,7 @@ use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
 use crate::player_stats_link::connection;
 use crate::player_subs_menu::subs_panel;
+use crate::player_tap::{Tap, tap};
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::series_show::Show;
@@ -93,16 +95,23 @@ pub fn player_screen(
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 
-/// Click pe film: pauză sau pornire, ca în orice player. Comenzile de deasupra
-/// au `occlude`, ca un click pe un buton să nu ajungă și aici.
+/// Click pe film: pauză sau pornire, ca în orice player; dublu-click: ecran complet.
+/// Comenzile de deasupra au `occlude`, ca un click pe un buton să nu ajungă și aici.
 fn video_layer(
     state: &mut PlayerState,
     window: &mut Window,
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+    let click = cx.listener(|noctura, event: &ClickEvent, window, cx| {
         if let Some(player) = &mut noctura.player {
-            player.toggle_play();
+            match tap(event.click_count()) {
+                Tap::Play => player.toggle_play(),
+                Tap::FullScreen => {
+                    player.toggle_play();
+                    window.toggle_fullscreen();
+                }
+                Tap::Nothing => {}
+            }
             player.wake();
         }
         cx.notify();

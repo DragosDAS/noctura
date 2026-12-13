@@ -1,14 +1,18 @@
 //! Bara de progres a playerului, între timpul trecut și cel rămas. Pe lângă cât
 //! s-a vizionat (coral), arată și ce s-a descărcat deja (alb estompat): acolo se
-//! poate sări fără așteptare. Un click oriunde pe bară sare în acel punct.
+//! poate sări fără așteptare. Un click oriunde pe bară sare în acel punct; tragerea
+//! mută bulina și sare când dai drumul (`player_seek_drag.rs`), iar deasupra barei
+//! se vede ora de sub mouse (`player_seek_time.rs`).
 
 use gpui::{
-    Context, Div, InteractiveElement, MouseButton, MouseDownEvent, ParentElement, Styled, Window,
-    div, px, relative, rgb, rgba,
+    Context, Div, InteractiveElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    ParentElement, Stateful, StatefulInteractiveElement, Styled, div, px, relative, rgb, rgba,
 };
 
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
+use crate::player_seek_drag::{follow_mouse, press, release};
+use crate::player_seek_time::seek_time;
 use crate::theme::ACCENT;
 
 /// Lățimea etichetelor de timp; fixă, ca bara să nu tremure când se schimbă cifrele.
@@ -18,7 +22,7 @@ const EDGE: f32 = 32.;
 const GAP: f32 = 16.;
 
 pub fn progress_row(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
-    let now = state.position();
+    let now = shown_position(state);
     let left = (state.duration() - now).max(0.);
     div()
         .flex()
@@ -35,28 +39,72 @@ pub fn progress_row(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
         )
 }
 
-fn track(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
-    let played = fraction(state.position(), state.duration());
-    let seek = cx.listener(|noctura, event: &MouseDownEvent, window, cx| {
-        let at = click_fraction(f32::from(event.position.x), window);
-        if let Some(player) = &mut noctura.player {
-            player.seek_fraction(at);
-        }
-        cx.notify();
-    });
+/// Cât tragi de bară, etichetele și bulina arată unde ajungi, nu unde e filmul.
+fn shown_position(state: &PlayerState) -> f64 {
+    match state.seek_drag {
+        Some(at) => state.duration() * at as f64,
+        None => state.position(),
+    }
+}
 
+fn track(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let played = fraction(shown_position(state), state.duration());
     let mut bar = div()
+        .id("player-seek")
         .relative()
         .flex_1()
         .h(px(20.))
         .cursor_pointer()
-        .on_mouse_down(MouseButton::Left, seek)
         .child(line(0., 1.).bg(rgba(0xFFFFFF33)));
+    bar = listen(bar, cx);
     for (start, end) in state.buffered() {
         bar = bar.child(line(start, end).bg(rgba(0xFFFFFF80)));
     }
-    bar.child(line(0., played).bg(rgb(ACCENT)))
+    bar = bar
+        .child(line(0., played).bg(rgb(ACCENT)))
         .child(knob(played))
+        .children(seek_time(state));
+    if state.seek_drag.is_some() {
+        bar = bar.child(follow_mouse(cx));
+    }
+    bar
+}
+
+/// Apăsarea, ridicarea (pe bară sau oriunde altundeva) și mouse-ul de deasupra.
+fn listen(bar: Stateful<Div>, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let down = cx.listener(|noctura, event: &MouseDownEvent, window, cx| {
+        press(noctura, f32::from(event.position.x), window);
+        cx.notify();
+    });
+    let up = cx.listener(|noctura, _: &MouseUpEvent, _, cx| {
+        release(noctura);
+        cx.notify();
+    });
+    let up_out = cx.listener(|noctura, _: &MouseUpEvent, _, cx| {
+        release(noctura);
+        cx.notify();
+    });
+    let hover = cx.listener(|noctura, event: &MouseMoveEvent, window, cx| {
+        let width = f32::from(window.viewport_size().width);
+        let at = bar_fraction(f32::from(event.position.x), width);
+        if let Some(player) = &mut noctura.player {
+            player.seek_hover = Some(at);
+        }
+        cx.notify();
+    });
+    let leave = cx.listener(|noctura, hovered: &bool, _, cx| {
+        if let Some(player) = &mut noctura.player
+            && !*hovered
+        {
+            player.seek_hover = None;
+        }
+        cx.notify();
+    });
+    bar.on_mouse_down(MouseButton::Left, down)
+        .on_mouse_up(MouseButton::Left, up)
+        .on_mouse_up_out(MouseButton::Left, up_out)
+        .on_mouse_move(hover)
+        .on_hover(leave)
 }
 
 /// O bucată din bară, de la `start` la `end` (fracțiuni din film).
@@ -81,12 +129,15 @@ fn knob(played: f32) -> Div {
         .bg(rgb(ACCENT))
 }
 
-/// Unde cade click-ul pe bară, ca fracțiune. Bara începe după marginea și
-/// eticheta din stânga și se termină înaintea celor din dreapta.
-fn click_fraction(x: f32, window: &Window) -> f32 {
+/// Unde cade mouse-ul pe bară, ca fracțiune, într-o fereastră lată de `width`. Bara
+/// începe după marginea și eticheta din stânga și se termină înaintea celor din dreapta.
+pub fn bar_fraction(x: f32, width: f32) -> f32 {
     let start = EDGE + LABEL + GAP;
-    let width = f32::from(window.viewport_size().width) - 2. * start;
-    ((x - start) / width).clamp(0., 1.)
+    let length = width - 2. * start;
+    if length <= 0. {
+        return 0.;
+    }
+    ((x - start) / length).clamp(0., 1.)
 }
 
 fn fraction(part: f64, whole: f64) -> f32 {

@@ -393,6 +393,10 @@ mod player_percent;
 #[cfg(test)]
 mod player_percent_tests;
 mod player_screen;
+mod player_seek_drag;
+#[cfg(test)]
+mod player_seek_tests;
+mod player_seek_time;
 mod player_shield;
 mod player_skip;
 mod player_sound;
@@ -406,6 +410,7 @@ mod player_stats_values;
 mod player_stats_values_tests;
 mod player_subs;
 mod player_subs_menu;
+mod player_tap;
 mod player_top;
 mod player_video;
 mod player_volume;
