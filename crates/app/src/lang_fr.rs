@@ -191,6 +191,7 @@ const PAIRS: &[(&str, &str)] = &[
         "Păstrat pe disc, nu se șterge automat",
         "Conservé sur le disque, jamais supprimé automatiquement",
     ),
+    ("Trailer", "Bande-annonce"),
     (
         "Informații greșite? Alege alt titlu din căutare.",
         "Informations erronées ? Choisissez un autre titre dans la recherche.",

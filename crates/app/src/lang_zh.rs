@@ -182,6 +182,7 @@ const PAIRS: &[(&str, &str)] = &[
         "Păstrat pe disc, nu se șterge automat",
         "保留在磁盘上，不会自动删除",
     ),
+    ("Trailer", "预告片"),
     (
         "Informații greșite? Alege alt titlu din căutare.",
         "信息有误？请从搜索结果中选择其他影片。",

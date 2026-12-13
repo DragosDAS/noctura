@@ -65,6 +65,9 @@ mod details_stream_row;
 mod details_streams;
 mod details_thumbs;
 mod details_toggle;
+mod details_trailer;
+#[cfg(test)]
+mod details_trailer_tests;
 mod details_versions;
 mod discover_fetch;
 mod discover_plan;

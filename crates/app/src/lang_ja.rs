@@ -194,6 +194,7 @@ const PAIRS: &[(&str, &str)] = &[
         "Păstrat pe disc, nu se șterge automat",
         "ディスクに保存済み。自動では削除されません",
     ),
+    ("Trailer", "予告編"),
     (
         "Informații greșite? Alege alt titlu din căutare.",
         "情報が違いますか？検索から別の作品を選んでください。",

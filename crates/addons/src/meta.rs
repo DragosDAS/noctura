@@ -61,6 +61,10 @@ pub struct Meta {
     pub director: Option<Loose>,
     pub imdb_rating: Option<Loose>,
     pub videos: Vec<Video>,
+    /// Trailerele; se citesc câmp cu câmp în `meta_trailer.rs`, ca o formă
+    /// neașteptată să nu strice tot titlul.
+    pub trailers: Option<serde_json::Value>,
+    pub trailer_streams: Option<serde_json::Value>,
 }
 
 impl Meta {

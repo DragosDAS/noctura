@@ -1,5 +1,6 @@
-//! Butoanele din fereastra de detalii: „Redă”, „Lista mea” (+ / ✓), 👍 / 👎
-//! (`details_thumbs.rs`) și „Păstrează pe disc”, care oprește ștergerea automată din cache.
+//! Butoanele din fereastra de detalii: „Redă”, „Trailer” (`details_trailer.rs`),
+//! „Lista mea” (+ / ✓), 👍 / 👎 (`details_thumbs.rs`) și „Păstrează pe disc”, care
+//! oprește ștergerea automată din cache.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
@@ -10,6 +11,7 @@ use crate::details::DetailsState;
 use crate::details_streams::nothing_to_play;
 use crate::details_thumbs::thumbs;
 use crate::details_toggle::round_toggle;
+use crate::details_trailer::trailer_button;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
@@ -70,6 +72,11 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
         .items_center()
         .gap(px(12.))
         .child(play)
+        .children(trailer_button(
+            "details-trailer",
+            state.details.meta.as_ref(),
+            cx,
+        ))
         .child(list)
         .child(thumbs(state, cx))
         .child(keep);

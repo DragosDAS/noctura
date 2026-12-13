@@ -48,6 +48,9 @@ pub struct Meta {
     /// cu restul, pentru că depinde de limbă.
     #[serde(default, skip_serializing)]
     pub local_title: Option<String>,
+    /// Id-ul YouTube al trailerului, de la Cinemeta (`noctura_addons::Meta::trailer`).
+    #[serde(default)]
+    pub trailer: Option<String>,
 }
 
 /// Licența titlului: domeniul public se traduce la desenare, restul e un nume scurt.

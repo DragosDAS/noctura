@@ -53,3 +53,34 @@ fn unknown_title_is_an_error() {
     assert!(parse_meta(r#"{"meta":null}"#).is_err());
     assert!(parse_meta("{}").is_err());
 }
+
+fn meta_with(fields: &str) -> noctura_addons::Meta {
+    let body = format!(r#"{{"meta": {{"id": "tt1", "type": "movie", "name": "Film", {fields}}}}}"#);
+    parse_meta(&body).unwrap()
+}
+
+#[test]
+fn trailer_prefers_the_one_marked_trailer() {
+    let meta = meta_with(
+        r#""trailers": [{"source": "clipClip001", "type": "Clip"}, {"source": "trailer0001", "type": "Trailer"}],
+           "trailerStreams": [{"title": "Film", "ytId": "stream00001"}]"#,
+    );
+    assert_eq!(meta.trailer().as_deref(), Some("trailer0001"));
+}
+
+#[test]
+fn trailer_falls_back_to_trailer_streams_then_any() {
+    let streams = meta_with(r#""trailerStreams": [{"title": "Film", "ytId": "stream00001"}]"#);
+    assert_eq!(streams.trailer().as_deref(), Some("stream00001"));
+    let clip = meta_with(r#""trailers": [{"source": "clipClip001", "type": "Clip"}]"#);
+    assert_eq!(clip.trailer().as_deref(), Some("clipClip001"));
+    assert_eq!(meta_with(r#""year": 1922"#).trailer(), None);
+}
+
+#[test]
+fn odd_trailers_lose_only_the_trailer() {
+    // O formă neașteptată sau un id care nu e de YouTube nu strică titlul.
+    let meta = meta_with(r#""trailers": "nope", "trailerStreams": [{"ytId": "../../x?a=b"}]"#);
+    assert_eq!(meta.name, "Film");
+    assert_eq!(meta.trailer(), None);
+}

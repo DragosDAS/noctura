@@ -27,6 +27,10 @@ pub fn enrich(meta: &mut Meta, found: &noctura_addons::Meta, credit: &str) {
     }
     meta.poster = found.poster.clone();
     meta.background = found.background.clone();
+    // Doar dacă add-on-ul are unul; altfel rămâne cel știut de dinainte.
+    if let Some(trailer) = found.trailer() {
+        meta.trailer = Some(trailer);
+    }
     meta.stremio_id = Some(found.id.clone());
     meta.stremio_kind = Some(found.kind.clone());
     // Capitolele de pe archive.org rămân (au fișierele lor); Cinemeta le dă doar id-ul,
