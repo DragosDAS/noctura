@@ -29,6 +29,7 @@ impl Video {
                 label: label_of(&lang, &title),
                 key: lang_key(&lang),
                 sid: self.get_i64(&field("id")),
+                delay: 0,
             };
             // Două piste în aceeași limbă (de exemplu una pentru surzi) ar arăta la fel în meniu.
             if !tracks.iter().any(|known| same(known, &track)) {

@@ -16,6 +16,8 @@ pub struct Track {
     pub key: String,
     /// Numărul pistei în mpv.
     pub sid: i64,
+    /// Cât e mutată pista față de film, în zecimi de secundă (`subs_delay.rs`).
+    pub delay: i32,
 }
 
 /// Ce subtitrări are filmul și care se vede.
@@ -37,6 +39,8 @@ pub struct Subs {
     pub shown: Option<usize>,
     /// Când s-a schimbat alegerea, pentru mesajul din mijlocul ecranului.
     pub hud_at: Option<Instant>,
+    /// Mesajul din mijloc arată decalajul, nu limba: tocmai a fost mutată pista.
+    pub hud_delay: bool,
     /// Dacă subtitrările sunt urcate deasupra comenzilor; vezi `lift_subtitles`.
     pub lifted: bool,
     /// Pistele din fișierul filmului au fost citite (`player_mpv_inner_subs.rs`).

@@ -43,6 +43,7 @@ impl PlayerState {
             self.subs.hud_text()
         );
         video.show_subtitle(self.subs.sid());
+        video.delay_subtitles(self.subs.delay());
     }
 
     /// Tasta S: următoarea limbă, apoi oprite.
@@ -82,7 +83,10 @@ impl PlayerState {
         self.subs.choose(shown);
         if let Some(video) = &self.video {
             video.show_subtitle(self.subs.sid());
+            // Decalajul e al pistei: alt fișier vine cu alt decalaj (`subs_delay.rs`).
+            video.delay_subtitles(self.subs.delay());
         }
+        self.subs.hud_delay = false;
         self.subs.hud_at = Some(Instant::now());
     }
 }
@@ -92,5 +96,6 @@ fn track(file: SubFile, sid: i64) -> Track {
         label: file.label,
         key: file.key,
         sid,
+        delay: 0,
     }
 }

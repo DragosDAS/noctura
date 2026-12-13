@@ -1,5 +1,6 @@
 //! Mesajele scurte din mijlocul ecranului: „Volum 60%” sau „Sunet oprit” când
-//! sunetul se schimbă de la tastatură, și limba subtitrării când o schimbi. Stau
+//! sunetul se schimbă de la tastatură, limba subtitrării când o schimbi și cât e
+//! mutată subtitrarea când o sincronizezi (`subs_delay.rs`). Stau
 //! peste comenzi, ca să se vadă și când ele sunt ascunse, și dispar singure după
 //! aproximativ o secundă.
 
@@ -23,7 +24,7 @@ pub fn volume_hud(state: &PlayerState) -> Div {
 }
 
 pub fn subs_hud(state: &PlayerState) -> Div {
-    let text = state.subs.hud_text();
+    let text = state.subs.hud_line();
     hud(
         state,
         "player-subtitles",

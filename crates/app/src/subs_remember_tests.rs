@@ -15,6 +15,7 @@ fn track(label: &str, key: &str, sid: i64) -> Track {
         label: label.to_string(),
         key: key.to_string(),
         sid,
+        delay: 0,
     }
 }
 

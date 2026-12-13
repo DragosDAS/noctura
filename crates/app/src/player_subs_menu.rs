@@ -2,6 +2,7 @@
 //! deschide un panou în dreapta cu limbile sosite și „Oprite” (și, alături,
 //! pistele audio, când sunt mai multe). Înainte butonul trecea pe rând prin
 //! limbi, iar ca să ajungi la a treia apăsai de trei ori fără să știi ce urmează. Aspectul subtitrărilor se alege în Setări (`settings_subtitles.rs`).
+//! Sub limbile sosite, cât se vede una, rândul care o sincronizează (`player_subs_sync.rs`).
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
@@ -15,6 +16,7 @@ use crate::player::PlayerState;
 use crate::player_audio_menu::audio_column;
 use crate::player_buttons::button;
 use crate::player_menu_parts::{column, heading, line, title};
+use crate::player_subs_sync::sync_rows;
 use crate::theme::{ACCENT, TEXT};
 
 /// Coral cât timp se vede o subtitrare.
@@ -71,6 +73,10 @@ fn subs_column(state: &PlayerState, height: f32, cx: &mut Context<Noctura>) -> S
         .child(row(None, tr("Oprite").to_string(), state, cx));
     for (index, track) in state.subs.tracks.iter().enumerate() {
         list = list.child(row(Some(index), track.label.clone(), state, cx));
+    }
+    // Lângă limbile din film, nu sub zecile de limbi de descărcat, ca să se vadă.
+    if let Some(sync) = sync_rows(state, cx) {
+        list = list.child(sync);
     }
     if let Some(label) = &state.subs.loading {
         let text = tr("{} · se descarcă…").replace("{}", label);

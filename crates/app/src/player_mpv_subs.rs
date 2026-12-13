@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use crate::player_mpv::Video;
+use crate::subs_delay::mpv_seconds;
 use crate::subs_pro::SubPro;
 use crate::subs_style::SubStyle;
 
@@ -30,6 +31,12 @@ impl Video {
             Some(sid) => self.set("sid", &sid.to_string()),
             None => self.set("sid", "no"),
         }
+    }
+
+    /// Decalajul pistei care se vede, în zecimi de secundă; mpv îl vrea în secunde,
+    /// pozitiv când subtitrarea trebuie să apară mai târziu.
+    pub fn delay_subtitles(&self, tenths: i32) {
+        self.set("sub-delay", &mpv_seconds(tenths));
     }
 
     /// Marginea de jos, în pixeli ai unei imagini de 720 de rânduri: 22 e cea

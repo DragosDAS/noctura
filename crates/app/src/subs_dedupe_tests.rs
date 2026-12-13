@@ -36,6 +36,7 @@ fn a_language_already_in_the_film_is_not_offered_again() {
             label: "Română".to_string(),
             key: "ro".to_string(),
             sid: 1,
+            delay: 0,
         }],
         more: vec![
             SubOffer {

@@ -555,6 +555,8 @@ const PAIRS: &[(&str, &str)] = &[
     // Fără „pentru acest film”: mesajul apare și la episoadele unui serial.
     ("Nu există subtitrări", "No subtitles available"),
     ("Subtitrări oprite", "Subtitles off"),
+    ("Sincronizare (G / H)", "Sync (G / H)"),
+    ("Decalaj subtitrare: {}", "Subtitle delay: {}"),
     // Limbile subtitrărilor (vezi `subs_pick.rs`)
     ("Română", "Romanian"),
     ("Engleză", "English"),

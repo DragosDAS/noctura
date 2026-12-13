@@ -2,7 +2,7 @@
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
 //! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Enter sare peste intro, Escape înapoi.
+//! G/H subtitrarea mai devreme/mai târziu, F ecran complet, Enter sare peste intro, Escape înapoi.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
@@ -30,6 +30,7 @@ use crate::player_speed::speed_panel;
 use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
 use crate::player_stats_link::connection;
+use crate::player_subs_delay::delay_step;
 use crate::player_subs_menu::subs_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
@@ -170,6 +171,9 @@ fn on_key(
             player.show_volume_hud();
         }
         "s" => player.cycle_subtitles(),
+        // Ca în VLC: G aduce subtitrarea mai devreme, H o duce mai târziu.
+        "g" => player.shift_subtitles(-delay_step(event.keystroke.modifiers.shift)),
+        "h" => player.shift_subtitles(delay_step(event.keystroke.modifiers.shift)),
         // Ca butonul „Sari peste intro”; în rest, Enter nu face nimic în player.
         "enter" if player.skip_intro() => {}
         "f" => window.toggle_fullscreen(),

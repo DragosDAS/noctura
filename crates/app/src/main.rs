@@ -405,7 +405,9 @@ mod player_stats_values;
 #[cfg(test)]
 mod player_stats_values_tests;
 mod player_subs;
+mod player_subs_delay;
 mod player_subs_menu;
+mod player_subs_sync;
 mod player_top;
 mod player_video;
 mod player_volume;
@@ -523,6 +525,9 @@ mod studio_films_tests;
 mod studio_rows;
 #[cfg(test)]
 mod subs_dedupe_tests;
+mod subs_delay;
+#[cfg(test)]
+mod subs_delay_tests;
 mod subs_fetch;
 mod subs_lang;
 mod subs_pick;
