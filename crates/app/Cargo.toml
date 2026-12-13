@@ -1,7 +1,7 @@
 # Interfața GPUI a aplicației Noctura.
 [package]
 name = "noctura"
-version = "0.1.29"
+version = "0.1.30"
 edition.workspace = true
 license.workspace = true
 
