@@ -4,7 +4,7 @@
 //! fereastra stătea blocată câteva secunde chiar înainte să pornească filmul.
 //! Valorile din evenimente le pregătește firul mpv; noi doar le luăm din coadă.
 
-use std::ffi::{CStr, c_int};
+use std::ffi::{CStr, c_char, c_int};
 
 use crate::player_mpv::Video;
 use crate::player_mpv_chapters::CHAPTER_LIST;
@@ -22,8 +22,9 @@ pub const DHEIGHT: usize = 7;
 pub const WIDTH: usize = 8;
 pub const HEIGHT: usize = 9;
 pub const CACHE_STATE: usize = 10;
+pub const HDR_VIDEO: usize = 11;
 
-const WATCHED: [(&CStr, c_int); 11] = [
+const WATCHED: [(&CStr, c_int); 12] = [
     (c"time-pos", FORMAT_DOUBLE),
     (c"duration", FORMAT_DOUBLE),
     (c"demuxer-cache-time", FORMAT_DOUBLE),
@@ -36,6 +37,9 @@ const WATCHED: [(&CStr, c_int); 11] = [
     (c"height", FORMAT_INT64),
     // Cât din cache-ul cerut s-a umplut, 0–100, cât redarea stă după o bucată.
     (c"cache-buffering-state", FORMAT_INT64),
+    // Curba filmului: „pq” (HDR10, Dolby Vision cu HDR10) sau „hlg” înseamnă HDR
+    // (`player_hdr.rs`). Singurul text urmărit; devine 1 pentru HDR, altfel 0.
+    (c"video-params/gamma", FORMAT_STRING),
 ];
 
 /// Toate valorile ca numere: da/nu devine 1 sau 0. Lipsa unei proprietăți
@@ -109,7 +113,20 @@ unsafe fn read_value(property: &MpvEventProperty) -> f64 {
             FORMAT_DOUBLE => *(property.data as *const f64),
             FORMAT_FLAG => f64::from(*(property.data as *const c_int)),
             FORMAT_INT64 => *(property.data as *const i64) as f64,
+            FORMAT_STRING => hdr_curve(*(property.data as *const *const c_char)),
             _ => 0.,
         }
+    }
+}
+
+/// 1 dacă `video-params/gamma` e o curbă HDR, altfel 0.
+/// SAFETY: `text` e nul sau un șir C valid, cum îl dă mpv.
+unsafe fn hdr_curve(text: *const c_char) -> f64 {
+    if text.is_null() {
+        return 0.;
+    }
+    match unsafe { CStr::from_ptr(text) }.to_bytes() {
+        b"pq" | b"hlg" => 1.,
+        _ => 0.,
     }
 }

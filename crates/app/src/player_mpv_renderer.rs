@@ -57,14 +57,24 @@ impl Renderer {
         }
     }
 
+    /// `hdr`: cadrul e pentru HDR (`player_hdr.rs`); contează doar pe placa video.
     pub fn render(
         &mut self,
         ctx: *mut MpvRenderContext,
         (width, height): (usize, usize),
+        hdr: bool,
     ) -> Option<Frame> {
         match self {
             Renderer::Software => render(ctx, width, height).map(Frame::Image),
-            Renderer::Gpu(gl) => gl.render(ctx, width, height).map(Frame::Surface),
+            Renderer::Gpu(gl) => gl.render(ctx, width, height, hdr).map(Frame::Surface),
+        }
+    }
+
+    /// Poate arăta HDR: doar pe placa video, cu cadre cu virgulă mobilă.
+    pub fn can_hdr(&self) -> bool {
+        match self {
+            Renderer::Software => false,
+            Renderer::Gpu(gl) => gl.can_hdr,
         }
     }
 }

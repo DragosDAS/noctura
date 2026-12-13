@@ -3,6 +3,7 @@
 //! prin procesor. Pe Mac, față de randarea „software”, un cadru 4K HDR costă ~6 ms
 //! în loc de ~18, desenăm la mărimea reală a ecranului (Retina), iar decodarea
 //! rămâne pe placa video. Câteva cadre pe rând, ca mpv să nu scrie în cel de pe ecran.
+//! Pentru HDR (doar pe Mac, `player_hdr.rs`) cadrele au pixeli cu virgulă mobilă.
 
 use std::ffi::c_int;
 use std::ptr;
@@ -17,11 +18,19 @@ use crate::player_mpv_render::{end, param};
 /// Destule cât să fie mereu unul liber: cel gata, cel de pe ecran și cel din GPUI.
 const MAX_TARGETS: usize = 4;
 
+/// Biții pe culoare ai țintelor HDR, pentru mpv: fără ei, mpv nu află din țintă
+/// cât are și face dithering pe 8 biți, adică trepte în imaginea PQ.
+const HDR_DEPTH: c_int = 16;
+
 pub struct GlRender {
     // Țintele se distrug înaintea contextului (ordinea câmpurilor).
     targets: Vec<Target>,
     next: usize,
     size: (usize, usize),
+    /// Țintele de acum sunt pentru HDR.
+    hdr: bool,
+    /// Placa video poate desena în ținte cu virgulă mobilă (încercat la pornire).
+    pub can_hdr: bool,
     gl: Gl,
 }
 
@@ -33,6 +42,7 @@ impl GlRender {
         // Un cadru mic de probă: dacă placa video nu-l poate împărți cu fereastra,
         // aflăm acum, cât mai putem randa pe procesor, nu la primul cadru.
         drop(unsafe { Target::new(&gl, 64, 64)? });
+        let can_hdr = unsafe { probe_hdr(&gl) };
         let mut init = MpvOpenglInitParams {
             get_proc_address: proc_address,
             get_proc_address_ctx: ptr::null_mut(),
@@ -57,6 +67,8 @@ impl GlRender {
             targets: Vec::new(),
             next: 0,
             size: (0, 0),
+            hdr: false,
+            can_hdr,
             gl,
         };
         Some((render, ctx))
@@ -67,10 +79,13 @@ impl GlRender {
         ctx: *mut MpvRenderContext,
         width: usize,
         height: usize,
+        hdr: bool,
     ) -> Option<VideoSurface> {
-        if self.size != (width, height) {
+        let hdr = hdr && self.can_hdr;
+        if self.size != (width, height) || self.hdr != hdr {
             self.targets.clear();
             self.size = (width, height);
+            self.hdr = hdr;
         }
         let index = self.free_target()?;
         let target = &mut self.targets[index];
@@ -80,12 +95,15 @@ impl GlRender {
             h: height as c_int,
             internal_format: 0,
         };
+        // 0 lasă mpv să aleagă singur, ca înainte.
+        let mut depth: c_int = if hdr { HDR_DEPTH } else { 0 };
         // Rândul 0 al bufferului e sus, cum îl vrea GPUI: deci fără întoarcere.
         let mut flip: c_int = 0;
         let mut block: c_int = 0;
         let mut params = [
             param(PARAM_OPENGL_FBO, ptr::from_mut(&mut fbo).cast()),
             param(PARAM_FLIP_Y, ptr::from_mut(&mut flip).cast()),
+            param(PARAM_DEPTH, ptr::from_mut(&mut depth).cast()),
             param(
                 PARAM_BLOCK_FOR_TARGET_TIME,
                 ptr::from_mut(&mut block).cast(),
@@ -119,9 +137,38 @@ impl GlRender {
             return None;
         }
         // SAFETY: contextul e curent pe firul ăsta din `create`.
-        let target = unsafe { Target::new(&self.gl, self.size.0, self.size.1)? };
+        let target = unsafe { self.new_target()? };
         self.targets.push(target);
         self.next = 0;
         Some(self.targets.len() - 1)
     }
+}
+
+impl GlRender {
+    /// O țintă nouă, de mărimea de acum; cu virgulă mobilă pentru HDR.
+    /// SAFETY: contextul e curent pe firul ăsta.
+    unsafe fn new_target(&self) -> Option<Target> {
+        let (width, height) = self.size;
+        #[cfg(target_os = "macos")]
+        {
+            if self.hdr {
+                return unsafe { Target::new_hdr(&self.gl, width, height) };
+            }
+        }
+        unsafe { Target::new(&self.gl, width, height) }
+    }
+}
+
+/// HDR cere cadre cu virgulă mobilă, legate de OpenGL; îl încercăm o dată, mic,
+/// ca un film HDR să nu rămână fără imagine pe un Mac care nu le are.
+/// SAFETY: contextul `gl` e curent pe firul ăsta.
+#[cfg(target_os = "macos")]
+unsafe fn probe_hdr(gl: &Gl) -> bool {
+    unsafe { Target::new_hdr(gl, 64, 64) }.is_some()
+}
+
+/// Pe Linux și Windows, HDR nu e încă făcut: fereastra n-are strat EDR.
+#[cfg(not(target_os = "macos"))]
+unsafe fn probe_hdr(_gl: &Gl) -> bool {
+    false
 }

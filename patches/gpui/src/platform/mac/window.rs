@@ -1482,6 +1482,30 @@ impl PlatformWindow for MacWindow {
         None
     }
 
+    // Noctura patch: HDR video on screens with EDR (see `PlatformWindow`).
+    #[cfg(not(feature = "macos-blade"))]
+    fn set_extended_dynamic_range(&self, on: bool) {
+        self.0.lock().renderer.set_extended_dynamic_range(on);
+    }
+
+    // Noctura patch: how far above SDR white the window's screen goes now (it
+    // grows once a layer asks for EDR, and with lower brightness) and at most.
+    fn extended_dynamic_range_headroom(&self) -> (f32, f32) {
+        let native_window = self.0.lock().native_window;
+        unsafe {
+            let screen: id = msg_send![native_window, screen];
+            if screen.is_null() {
+                return (1., 1.);
+            }
+            let now: f64 = msg_send![screen, maximumExtendedDynamicRangeColorComponentValue];
+            let potential: f64 = msg_send![
+                screen,
+                maximumPotentialExtendedDynamicRangeColorComponentValue
+            ];
+            (now as f32, potential as f32)
+        }
+    }
+
     fn update_ime_position(&self, _bounds: Bounds<Pixels>) {
         let executor = self.0.lock().executor.clone();
         executor

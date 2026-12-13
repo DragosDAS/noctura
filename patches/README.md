@@ -26,7 +26,12 @@
   only accepts YCbCr 4:2:0 pixel buffers and asserts otherwise. The copy here
   (marked "Noctura patch") also accepts `kCVPixelFormatType_32BGRA`: a second
   pipeline in `src/platform/mac/metal_renderer.rs` and the `surface_bgra_fragment`
-  shader in `shaders.metal`. With a 1440×836 window on a Retina Mac, CPU use while
+  shader in `shaders.metal`. For HDR video it also accepts half-float
+  (`kCVPixelFormatType_64RGBAHalf`) buffers with PQ frames (`surface_hdr_fragment`)
+  and adds `Window::set_extended_dynamic_range` and
+  `Window::extended_dynamic_range_headroom`: while HDR video plays, the layer
+  becomes RGBA16Float in extended Display P3 with EDR on, and the pipelines that
+  draw into it are rebuilt for that format (`LayerPipelines`). With a 1440×836 window on a Retina Mac, CPU use while
   playing went from about 54% to 17% at 1080p and from about 91% to 20% at 4K HDR.
   Remove it once GPUI draws BGRA surfaces itself.
   The same copy also draws video textures on Linux (Vulkan, through blade) and

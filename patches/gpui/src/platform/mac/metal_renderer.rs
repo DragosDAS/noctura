@@ -1,3 +1,4 @@
+use super::edr::{PIXEL_FORMAT_RGBA_HALF, set_layer_color_space};
 use super::metal_atlas::MetalAtlas;
 use crate::{
     AtlasTextureId, Background, Bounds, ContentMask, DevicePixels, MonochromeSprite, PaintSurface,
@@ -102,15 +103,12 @@ pub(crate) struct MetalRenderer {
     presents_with_transaction: bool,
     command_queue: CommandQueue,
     paths_rasterization_pipeline_state: metal::RenderPipelineState,
-    path_sprites_pipeline_state: metal::RenderPipelineState,
-    shadows_pipeline_state: metal::RenderPipelineState,
-    quads_pipeline_state: metal::RenderPipelineState,
-    underlines_pipeline_state: metal::RenderPipelineState,
-    monochrome_sprites_pipeline_state: metal::RenderPipelineState,
-    polychrome_sprites_pipeline_state: metal::RenderPipelineState,
-    surfaces_pipeline_state: metal::RenderPipelineState,
-    // Noctura patch: surfaces whose pixel buffer is already BGRA (a video player's output).
-    bgra_surfaces_pipeline_state: metal::RenderPipelineState,
+    // Noctura patch: the pipelines that draw into the layer, for its pixel format,
+    // and the ones for the other format once EDR was turned on (see `LayerPipelines`).
+    pipelines: LayerPipelines,
+    other_pipelines: Option<LayerPipelines>,
+    library: metal::Library,
+    extended_dynamic_range: bool,
     unit_vertices: metal::Buffer,
     #[allow(clippy::arc_with_non_send_sync)]
     instance_buffer_pool: Arc<Mutex<InstanceBufferPool>>,
@@ -194,70 +192,7 @@ impl MetalRenderer {
             MTLPixelFormat::BGRA8Unorm,
             PATH_SAMPLE_COUNT,
         );
-        let path_sprites_pipeline_state = build_path_sprite_pipeline_state(
-            &device,
-            &library,
-            "path_sprites",
-            "path_sprite_vertex",
-            "path_sprite_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let shadows_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "shadows",
-            "shadow_vertex",
-            "shadow_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let quads_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "quads",
-            "quad_vertex",
-            "quad_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let underlines_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "underlines",
-            "underline_vertex",
-            "underline_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let monochrome_sprites_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "monochrome_sprites",
-            "monochrome_sprite_vertex",
-            "monochrome_sprite_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let polychrome_sprites_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "polychrome_sprites",
-            "polychrome_sprite_vertex",
-            "polychrome_sprite_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let surfaces_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "surfaces",
-            "surface_vertex",
-            "surface_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
-        let bgra_surfaces_pipeline_state = build_pipeline_state(
-            &device,
-            &library,
-            "bgra_surfaces",
-            "surface_vertex",
-            "surface_bgra_fragment",
-            MTLPixelFormat::BGRA8Unorm,
-        );
+        let pipelines = LayerPipelines::new(&device, &library, MTLPixelFormat::BGRA8Unorm);
 
         let command_queue = device.new_command_queue();
         let sprite_atlas = Arc::new(MetalAtlas::new(device.clone()));
@@ -270,14 +205,10 @@ impl MetalRenderer {
             presents_with_transaction: false,
             command_queue,
             paths_rasterization_pipeline_state,
-            path_sprites_pipeline_state,
-            shadows_pipeline_state,
-            quads_pipeline_state,
-            underlines_pipeline_state,
-            monochrome_sprites_pipeline_state,
-            polychrome_sprites_pipeline_state,
-            surfaces_pipeline_state,
-            bgra_surfaces_pipeline_state,
+            pipelines,
+            other_pipelines: None,
+            library,
+            extended_dynamic_range: false,
             unit_vertices,
             instance_buffer_pool,
             sprite_atlas,
@@ -294,6 +225,34 @@ impl MetalRenderer {
 
     pub fn layer_ptr(&self) -> *mut CAMetalLayer {
         self.layer.as_ptr()
+    }
+
+    /// Noctura patch: an EDR layer for HDR video. Its pixels become half floats in
+    /// extended Display P3, so a video frame can go brighter than SDR white (1.0),
+    /// up to the screen's headroom. The rest of the window keeps its values, which
+    /// mean the same in the sRGB-curved extended space. Turned off, the layer goes
+    /// back to BGRA8 with no color space, as upstream.
+    pub fn set_extended_dynamic_range(&mut self, on: bool) {
+        if self.extended_dynamic_range == on {
+            return;
+        }
+        let format = match on {
+            true => MTLPixelFormat::RGBA16Float,
+            false => MTLPixelFormat::BGRA8Unorm,
+        };
+        // The pipelines for the other format are built the first time only.
+        let next = match self.other_pipelines.take() {
+            Some(pipelines) => pipelines,
+            None => LayerPipelines::new(&self.device, &self.library, format),
+        };
+        self.other_pipelines = Some(mem::replace(&mut self.pipelines, next));
+        self.extended_dynamic_range = on;
+        self.layer.set_pixel_format(format);
+        set_layer_color_space(&self.layer, on);
+        let wants = if on { YES } else { NO };
+        unsafe {
+            let _: () = msg_send![&*self.layer, setWantsExtendedDynamicRangeContent: wants];
+        }
     }
 
     pub fn sprite_atlas(&self) -> &Arc<MetalAtlas> {
@@ -657,7 +616,7 @@ impl MetalRenderer {
         }
         align_offset(instance_offset);
 
-        command_encoder.set_render_pipeline_state(&self.shadows_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.shadows);
         command_encoder.set_vertex_buffer(
             ShadowInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -720,7 +679,7 @@ impl MetalRenderer {
         }
         align_offset(instance_offset);
 
-        command_encoder.set_render_pipeline_state(&self.quads_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.quads);
         command_encoder.set_vertex_buffer(
             QuadInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -782,7 +741,7 @@ impl MetalRenderer {
             return false;
         };
 
-        command_encoder.set_render_pipeline_state(&self.path_sprites_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.path_sprites);
         command_encoder.set_vertex_buffer(
             SpriteInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -869,7 +828,7 @@ impl MetalRenderer {
         }
         align_offset(instance_offset);
 
-        command_encoder.set_render_pipeline_state(&self.underlines_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.underlines);
         command_encoder.set_vertex_buffer(
             UnderlineInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -947,7 +906,7 @@ impl MetalRenderer {
             DevicePixels(texture.width() as i32),
             DevicePixels(texture.height() as i32),
         );
-        command_encoder.set_render_pipeline_state(&self.monochrome_sprites_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.monochrome_sprites);
         command_encoder.set_vertex_buffer(
             SpriteInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -1012,7 +971,7 @@ impl MetalRenderer {
             DevicePixels(texture.width() as i32),
             DevicePixels(texture.height() as i32),
         );
-        command_encoder.set_render_pipeline_state(&self.polychrome_sprites_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.polychrome_sprites);
         command_encoder.set_vertex_buffer(
             SpriteInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -1075,7 +1034,7 @@ impl MetalRenderer {
         viewport_size: Size<DevicePixels>,
         command_encoder: &metal::RenderCommandEncoderRef,
     ) -> bool {
-        command_encoder.set_render_pipeline_state(&self.surfaces_pipeline_state);
+        command_encoder.set_render_pipeline_state(&self.pipelines.surfaces);
         command_encoder.set_vertex_buffer(
             SurfaceInputIndex::Vertices as u64,
             Some(&self.unit_vertices),
@@ -1093,30 +1052,34 @@ impl MetalRenderer {
                 DevicePixels::from(surface.image_buffer.get_height() as i32),
             );
 
-            let is_bgra = surface.image_buffer.get_pixel_format() == kCVPixelFormatType_32BGRA;
-            if !is_bgra {
-                assert_eq!(
-                    surface.image_buffer.get_pixel_format(),
-                    kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
-                );
+            let pixel_format = surface.image_buffer.get_pixel_format();
+            let is_bgra = pixel_format == kCVPixelFormatType_32BGRA;
+            let is_hdr = pixel_format == PIXEL_FORMAT_RGBA_HALF;
+            if !is_bgra && !is_hdr {
+                assert_eq!(pixel_format, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange);
             }
-            // Noctura patch: one BGRA texture, or the Y and CbCr planes as before.
-            let textures = if is_bgra {
-                command_encoder.set_render_pipeline_state(&self.bgra_surfaces_pipeline_state);
-                let bgra_texture = self
+            // Noctura patch: one BGRA or half-float HDR texture, or the Y and CbCr
+            // planes as before.
+            let textures = if is_bgra || is_hdr {
+                let (pipeline, texture_format) = match is_hdr {
+                    true => (&self.pipelines.hdr_surfaces, MTLPixelFormat::RGBA16Float),
+                    false => (&self.pipelines.bgra_surfaces, MTLPixelFormat::BGRA8Unorm),
+                };
+                command_encoder.set_render_pipeline_state(pipeline);
+                let texture = self
                     .core_video_texture_cache
                     .create_texture_from_image(
                         surface.image_buffer.as_concrete_TypeRef(),
                         None,
-                        MTLPixelFormat::BGRA8Unorm,
+                        texture_format,
                         surface.image_buffer.get_width(),
                         surface.image_buffer.get_height(),
                         0,
                     )
                     .unwrap();
-                (bgra_texture, None)
+                (texture, None)
             } else {
-                command_encoder.set_render_pipeline_state(&self.surfaces_pipeline_state);
+                command_encoder.set_render_pipeline_state(&self.pipelines.surfaces);
 
                 let y_texture = self
                     .core_video_texture_cache
@@ -1217,6 +1180,58 @@ fn new_command_encoder<'a>(
         zfar: 1.0,
     });
     command_encoder
+}
+
+/// Noctura patch: the pipelines that draw into the layer, built for one pixel
+/// format: BGRA8 as upstream, or half floats while HDR video is on screen (see
+/// `MetalRenderer::set_extended_dynamic_range`). Path rasterization draws into
+/// its own BGRA8 texture, so it isn't here.
+struct LayerPipelines {
+    path_sprites: metal::RenderPipelineState,
+    shadows: metal::RenderPipelineState,
+    quads: metal::RenderPipelineState,
+    underlines: metal::RenderPipelineState,
+    monochrome_sprites: metal::RenderPipelineState,
+    polychrome_sprites: metal::RenderPipelineState,
+    surfaces: metal::RenderPipelineState,
+    // Surfaces whose pixel buffer is already BGRA (a video player's output).
+    bgra_surfaces: metal::RenderPipelineState,
+    // Half-float surfaces with PQ-encoded HDR video (`surface_hdr_fragment`).
+    hdr_surfaces: metal::RenderPipelineState,
+}
+
+impl LayerPipelines {
+    fn new(device: &metal::DeviceRef, library: &metal::LibraryRef, format: MTLPixelFormat) -> Self {
+        let build = |label: &str, vertex: &str, fragment: &str| {
+            build_pipeline_state(device, library, label, vertex, fragment, format)
+        };
+        LayerPipelines {
+            path_sprites: build_path_sprite_pipeline_state(
+                device,
+                library,
+                "path_sprites",
+                "path_sprite_vertex",
+                "path_sprite_fragment",
+                format,
+            ),
+            shadows: build("shadows", "shadow_vertex", "shadow_fragment"),
+            quads: build("quads", "quad_vertex", "quad_fragment"),
+            underlines: build("underlines", "underline_vertex", "underline_fragment"),
+            monochrome_sprites: build(
+                "monochrome_sprites",
+                "monochrome_sprite_vertex",
+                "monochrome_sprite_fragment",
+            ),
+            polychrome_sprites: build(
+                "polychrome_sprites",
+                "polychrome_sprite_vertex",
+                "polychrome_sprite_fragment",
+            ),
+            surfaces: build("surfaces", "surface_vertex", "surface_fragment"),
+            bgra_surfaces: build("bgra_surfaces", "surface_vertex", "surface_bgra_fragment"),
+            hdr_surfaces: build("hdr_surfaces", "surface_vertex", "surface_hdr_fragment"),
+        }
+    }
 }
 
 fn build_pipeline_state(

@@ -365,6 +365,7 @@ mod player_gl_windows;
 mod player_gl_windows_lock;
 #[cfg(windows)]
 mod player_gl_windows_target;
+mod player_hdr;
 mod player_hud;
 mod player_idle;
 mod player_menu_parts;

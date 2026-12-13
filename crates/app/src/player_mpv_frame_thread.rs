@@ -6,6 +6,7 @@
 //! `mpv_render_context_free` și `mpv_terminate_destroy` așteaptă după mpv, care
 //! poate fi ocupat secunde întregi cu deschiderea filmului.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, sync_channel};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -30,6 +31,10 @@ pub struct Shared {
     size: Mutex<Sizes>,
     /// Cel mai nou cadru gata, încă neluat de fereastră.
     ready: Mutex<Option<Frame>>,
+    /// Fereastra vrea cadre HDR (`player_hdr.rs`).
+    hdr: AtomicBool,
+    /// Randarea poate face HDR; aflăm la pornirea firului.
+    can_hdr: AtomicBool,
 }
 
 impl Shared {
@@ -47,6 +52,17 @@ impl Shared {
 
     pub fn take_ready(&self) -> Option<Frame> {
         self.ready.lock().ok()?.take()
+    }
+
+    /// Cadre HDR sau nu. Ca la mărime, trezim firul, ca să refacă și cadrul de acum.
+    pub fn want_hdr(&self, on: bool, wake: &Sender<Wake>) {
+        if self.hdr.swap(on, Ordering::AcqRel) != on {
+            let _ = wake.send(Wake::Frame);
+        }
+    }
+
+    pub fn can_hdr(&self) -> bool {
+        self.can_hdr.load(Ordering::Acquire)
     }
 }
 
@@ -78,6 +94,7 @@ pub fn start(
             return;
         };
         unsafe { mpv_render_context_set_update_callback(ctx, on_update, handles.for_mpv.cast()) };
+        shared.can_hdr.store(renderer.can_hdr(), Ordering::Release);
         let _ = created.send(true);
         draw_frames(ctx, &mut renderer, &wakes, &shared, &redraw);
         // SAFETY: bucla s-a oprit, deci nimic nu mai folosește pointerii.
@@ -94,7 +111,8 @@ fn draw_frames(
     shared: &Shared,
     redraw: &UnboundedSender<()>,
 ) {
-    let mut drawn = (0, 0);
+    // Mărimea și felul (HDR sau nu) ultimului cadru randat.
+    let mut drawn = ((0, 0), false);
     let mut has_frame = false;
     while let Ok(Wake::Frame) = wakes.recv() {
         // SAFETY: `ctx` e valid până la `close`.
@@ -103,6 +121,7 @@ fn draw_frames(
         has_frame |= new_frame;
         let sizes = shared.size.lock().map(|size| *size).unwrap_or_default();
         let size = renderer.size(sizes);
+        let hdr = shared.hdr.load(Ordering::Acquire);
         // Fără mărime încă, cerem fereastrei un desen: abia atunci o află.
         if size.0 == 0 || size.1 == 0 {
             if new_frame {
@@ -110,11 +129,11 @@ fn draw_frames(
             }
             continue;
         }
-        if !has_frame || (!new_frame && size == drawn) {
+        if !has_frame || (!new_frame && (size, hdr) == drawn) {
             continue;
         }
-        if let Some(frame) = renderer.render(ctx, size) {
-            drawn = size;
+        if let Some(frame) = renderer.render(ctx, size, hdr) {
+            drawn = (size, hdr);
             if let Ok(mut ready) = shared.ready.lock() {
                 *ready = Some(frame);
             }

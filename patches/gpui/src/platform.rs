@@ -557,6 +557,14 @@ pub(crate) trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     fn video_textures(&self) -> Option<VideoTextures> {
         None
     }
+    /// Noctura patch: lets HDR video go brighter than SDR white on screens with
+    /// EDR (macOS only, see `MetalRenderer::set_extended_dynamic_range`).
+    fn set_extended_dynamic_range(&self, _on: bool) {}
+    /// Noctura patch: the EDR headroom of the window's screen, now and at most;
+    /// 1.0 means none (an SDR screen, or no other platform).
+    fn extended_dynamic_range_headroom(&self) -> (f32, f32) {
+        (1., 1.)
+    }
 
     fn update_ime_position(&self, _bounds: Bounds<Pixels>);
 
