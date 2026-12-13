@@ -206,6 +206,8 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Niciun rezultat pentru „{}”", "“{}”-এর জন্য কোনো ফলাফল নেই"),
     ("Ai putea căuta și:", "আপনি এগুলোও খুঁজতে পারেন:"),
+    ("Căutări recente:", "সাম্প্রতিক অনুসন্ধান:"),
+    ("Șterge tot", "সব মুছুন"),
     ("Rezultate pentru „{}”", "“{}”-এর ফলাফল"),
     // Seriale
     ("Urmează", "এরপর"),

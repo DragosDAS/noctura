@@ -1,5 +1,5 @@
-//! Intrarea într-un profil: datele lui (gusturile, istoricul, „Lista mea” și
-//! limba) se citesc din folderul lui, iar Acasă se face din nou, ca la o pornire.
+//! Intrarea într-un profil: datele lui (gusturile, istoricul, „Lista mea”, limba
+//! și căutările recente) se citesc din folderul lui, iar Acasă se face din nou, ca la o pornire.
 //! Categoriile aduse pentru profilul de dinainte pleacă: la copii ar fi nepotrivite.
 
 use gpui::{Context, Window};
@@ -9,6 +9,7 @@ use crate::lang;
 use crate::my_list_disk;
 use crate::noctura::{Noctura, Screen};
 use crate::noctura_hero::HeroState;
+use crate::recent_searches_disk;
 use crate::taste::{read_taste, save_taste};
 use crate::viewer::Viewers;
 use crate::viewer_path::{noctura_root, set_folder};
@@ -52,6 +53,7 @@ impl Noctura {
         self.search.query.text.clear();
         self.search.results.clear();
         self.search.asked.clear();
+        self.search.recent = recent_searches_disk::load();
         self.refresh_shelves();
         self.fetch_shelf_thumbs(cx);
         self.discover(cx);

@@ -1,14 +1,17 @@
-//! Ecranul Căutare: câmpul mare de sus, sugestiile de dedesubt și rezultatele.
-//! Căutarea pornește singură la o scurtă pauză în scris (vezi `noctura_search.rs`)
-//! și întreabă toate sursele de filme din `indexers/`.
+//! Ecranul Căutare: câmpul mare de sus, căutările recente și sugestiile de
+//! dedesubt, apoi rezultatele. Căutarea pornește singură la o scurtă pauză în
+//! scris (vezi `noctura_search.rs`) și întreabă toate sursele de filme din `indexers/`.
 
 use gpui::{App, Context, Div, ParentElement, SharedString, Styled, Window, div, px};
 
 use crate::anim::slide_in;
 use crate::catalog::Card;
 use crate::noctura::Noctura;
+use crate::recent_searches::Recent;
+use crate::recent_searches_disk;
 use crate::search_bar::search_bar;
 use crate::search_hints::search_hints;
+use crate::search_recent::search_recent;
 use crate::search_results::search_results;
 use crate::text_input::TextField;
 
@@ -36,6 +39,8 @@ pub struct SearchState {
     pub turn: usize,
     /// Căutările sugerate sub câmp, din `indexers/home/rows.json`.
     pub hints: Vec<SharedString>,
+    /// Ultimele căutări ale profilului care au găsit ceva (`recent_searches.rs`).
+    pub recent: Vec<Recent>,
 }
 
 impl SearchState {
@@ -49,6 +54,7 @@ impl SearchState {
             failed: 0,
             turn: 0,
             hints: Vec::new(),
+            recent: recent_searches_disk::load(),
         }
     }
 }
@@ -59,11 +65,17 @@ pub fn search_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
         .flex_col()
         .gap(px(28.))
         .child(search_bar(noctura, window, cx))
-        // Sugestiile vin din stânga, după câmp, ca privirea să coboare spre ele.
+        // Sugestiile vin din stânga, după câmp, ca privirea să coboare spre ele;
+        // căutările recente, cât câmpul e gol, stau deasupra lor și vin odată cu ele.
         .child(slide_in(
             ("search-hints", noctura.visit),
             -24.,
-            search_hints(noctura, cx),
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(14.))
+                .children(search_recent(noctura, cx))
+                .child(search_hints(noctura, cx)),
         ))
         .child(search_results(noctura, cx))
 }

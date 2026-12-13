@@ -107,8 +107,10 @@ impl Noctura {
             found.failed
         );
         self.fetch_card_thumbs(&cards, cx);
+        // Doar căutările care au găsit ceva: o greșeală de tipar n-are rost păstrată.
         if !cards.is_empty() {
             self.note_search(&query);
+            self.remember_search(&query);
         }
         // Fără nicio sursă care să fi răspuns (sau fără nicio sursă), „niciun
         // rezultat” ar fi o minciună.

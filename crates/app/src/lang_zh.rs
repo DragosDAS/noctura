@@ -197,6 +197,8 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Niciun rezultat pentru „{}”", "没有找到“{}”的结果"),
     ("Ai putea căuta și:", "你也可以搜索："),
+    ("Căutări recente:", "最近搜索："),
+    ("Șterge tot", "全部清除"),
     ("Rezultate pentru „{}”", "“{}”的搜索结果"),
     // Seriale
     ("Urmează", "即将播放"),

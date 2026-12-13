@@ -212,6 +212,8 @@ const PAIRS: &[(&str, &str)] = &[
         "「{}」に一致する結果はありません",
     ),
     ("Ai putea căuta și:", "こちらも検索できます："),
+    ("Căutări recente:", "最近の検索："),
+    ("Șterge tot", "すべて消去"),
     ("Rezultate pentru „{}”", "「{}」の検索結果"),
     // Seriale
     ("Urmează", "次のエピソード"),

@@ -12,8 +12,9 @@ use crate::noctura::Noctura;
 use crate::search::SearchStatus;
 use crate::theme::{ACCENT, SAFE};
 
-/// Mutat față de TEXT_MUTED, ca eticheta să nu concureze cu pastilele.
-const FAINT: u32 = 0x8A93AA;
+/// Mutat față de TEXT_MUTED, ca eticheta să nu concureze cu pastilele. Îl
+/// folosesc și căutările recente de deasupra (`search_recent.rs`).
+pub const FAINT: u32 = 0x8A93AA;
 
 pub fn search_hints(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let search = &noctura.search;
