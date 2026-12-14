@@ -18,22 +18,26 @@ pub type WebSeeds = Arc<Mutex<HashMap<String, String>>>;
 #[derive(Deserialize)]
 struct Torrent {
     #[serde(rename = "url-list", default)]
-    urls: Vec<String>,
+    urls: Option<Urls>,
+}
+
+/// BEP 19 dă voie și la o singură adresă, scrisă direct în loc de listă.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Urls {
+    Many(Vec<String>),
+    One(String),
 }
 
 /// Adresa web a fișierului `path` (cu subfoldere, ca în torrent). `name` e numele
 /// torrentului; la un torrent cu mai multe fișiere e folderul lor de pe server.
 pub fn file_url(torrent_bytes: &[u8], name: &str, path: &str, single_file: bool) -> Option<String> {
     let torrent: Torrent = from_bytes(torrent_bytes).ok()?;
-    // Doar HTTPS: pe HTTP oricine de pe drum ar vedea și ar putea schimba filmul.
-    let mut base = None;
-    for url in torrent.urls {
-        if url.starts_with("https://") {
-            base = Some(url);
-            break;
-        }
-    }
-    let mut url = Url::parse(&base?).ok()?;
+    let urls = match torrent.urls? {
+        Urls::Many(urls) => urls,
+        Urls::One(url) => vec![url],
+    };
+    let mut url = Url::parse(&secure_base(urls)?).ok()?;
     // BEP 19: o adresă terminată în „/” e un folder, la care se adaugă numele.
     if !url.path().ends_with('/') {
         return Some(url.to_string());
@@ -48,6 +52,25 @@ pub fn file_url(torrent_bytes: &[u8], name: &str, path: &str, single_file: bool)
         }
     }
     Some(url.to_string())
+}
+
+/// Doar HTTPS: pe HTTP oricine de pe drum ar vedea și ar putea schimba filmul. O
+/// adresă `http://` o cerem deci pe HTTPS, doar dacă lista n-are niciuna HTTPS:
+/// Internet Archive le servește pe amândouă. Un server fără HTTPS dă o eroare, nu
+/// filmul pe HTTP. Fără nicio adresă, un torrent fără peers nu dădea nimic: playerul
+/// aștepta la nesfârșit (vezi `server.rs`).
+fn secure_base(urls: Vec<String>) -> Option<String> {
+    for url in &urls {
+        if url.starts_with("https://") {
+            return Some(url.clone());
+        }
+    }
+    for url in urls {
+        if let Some(rest) = url.strip_prefix("http://") {
+            return Some(format!("https://{rest}"));
+        }
+    }
+    None
 }
 
 #[cfg(test)]

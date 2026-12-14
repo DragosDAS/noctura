@@ -12,7 +12,6 @@ use crate::cache_scan::touch;
 use crate::files::TorrentFile;
 use crate::guard::Unprotected;
 use crate::shared::Shared;
-use crate::source::wait_for_peers;
 use crate::space::check_room;
 use crate::warm::{TAIL, warm};
 use crate::webseed::file_url;
@@ -44,12 +43,17 @@ pub(crate) async fn prepare(
         tokio::spawn(warm(torrent.clone(), film.index, tail, TAIL));
     }
     let info_hash = torrent.info_hash().as_string();
-    if let Some(webseed) = &webseed {
-        let key = format!("{info_hash}/{}", film.index);
-        if let Ok(mut known) = shared.webseeds.lock() {
-            known.insert(key, webseed.clone());
+    // Fără așteptare după peers: serverul alege la fiecare cerere (`source.rs`).
+    // În jurnal, ca un film care nu pornește să arate dacă avea sursă web.
+    match &webseed {
+        Some(webseed) => {
+            eprintln!("noctura-torrent: sursa web {webseed}");
+            let key = format!("{info_hash}/{}", film.index);
+            if let Ok(mut known) = shared.webseeds.lock() {
+                known.insert(key, webseed.clone());
+            }
         }
-        wait_for_peers(&torrent, film.index).await;
+        None => eprintln!("noctura-torrent: {info_hash} n-are sursă web"),
     }
     Ok(Opened {
         url: format!(

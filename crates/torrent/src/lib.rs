@@ -51,6 +51,8 @@ mod warm;
 mod watch;
 mod webseed;
 mod webseed_magnet;
+#[cfg(test)]
+mod webseed_tests;
 
 pub use add::{Opened, Pick};
 pub use cache_pick::{CacheMode, GB, Policy, real_limit};

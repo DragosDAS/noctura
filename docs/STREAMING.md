@@ -46,6 +46,28 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   one after another. `start_need` adds that 2 MiB tail, so a candidate is not
   "ready" with only the tail.
 
+## Web seeds (Internet Archive)
+
+- Internet Archive torrents rarely have peers. Their `.torrent` lists web seeds
+  (`url-list`, BEP 19), which librqbit doesn't use. `webseed.rs` finds the film's
+  HTTPS address, and the local server (`server.rs`) decides on each request: the
+  torrent if it has peers (or the whole file), otherwise `proxy.rs` reads the
+  web seed.
+- There is no wait for peers before the film opens. Until December 2026 `prepare`
+  waited up to 5 s, so the first request could go to the torrent if peers
+  appeared. That cost 5 s on almost every archive.org start. Now the first request
+  goes to the web seed, the torrent downloads alongside, and it takes over at the
+  first seek if it has found peers by then.
+- Without a web-seed address, a torrent with no peers gives mpv nothing, and the
+  film waits forever. `url-list` may be a single string instead of a list, and
+  some lists have only `http://` addresses. Both used to give no address. Now a
+  single string is read, and `http://` is asked over HTTPS (never plain HTTP).
+- The log says `sursa web <url>` or `<infohash> n-are sursă web` on every open.
+- Measured with a tracker-less test torrent whose web seed is Blender's download
+  server (Sintel 1080p MKV), standing in for an archive.org title with no peers.
+  `stream` example plus mpv, Play to first frame, 6 runs each, interleaved:
+  5.60 s (5.58–5.71) → 0.47 s (0.45–0.91).
+
 ## Resuming a cached film after an app start
 
 - librqbit doesn't remember between runs which pieces it has. Without that, it
