@@ -33,6 +33,10 @@
   becomes RGBA16Float in extended Display P3 with EDR on, and the pipelines that
   draw into it are rebuilt for that format (`LayerPipelines`). With a 1440×836 window on a Retina Mac, CPU use while
   playing went from about 54% to 17% at 1080p and from about 91% to 20% at 4K HDR.
+  `over()` in `shaders.metal` returns transparent black when both colors are fully
+  transparent instead of dividing 0 by 0: the half-float layer keeps that NaN, and
+  the corners of hidden rounded quads (the player's centre messages, faded to
+  opacity 0) showed as white arcs over HDR films.
   Remove it once GPUI draws BGRA surfaces itself.
   The same copy also draws video textures on Linux (Vulkan, through blade) and
   Windows (Direct3D 11), so the film can skip the CPU there too. `VideoTextures`
