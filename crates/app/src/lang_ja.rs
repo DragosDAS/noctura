@@ -582,6 +582,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Portugheză (Brazilia)", "ポルトガル語（ブラジル）"),
     ("Volum {}%", "音量 {}%"),
     ("Sunet oprit", "ミュート"),
+    ("Sincronizare (Ctrl+G / Ctrl+H)", "同期 (Ctrl+G / Ctrl+H)"),
+    ("Decalaj sunet: {}", "音声の遅延: {}"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "この映画にはディスクに {nevoie} 必要ですが、空きは {liber} しかありません。小さいバージョン（例：1080p）を選ぶか、ディスクの空きを増やしてください。",

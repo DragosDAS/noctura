@@ -40,6 +40,10 @@ pub struct PlayerState {
     pub volume_tapped_at: Option<Instant>,
     /// Când s-a schimbat sunetul de la tastatură, pentru mesajul din mijlocul ecranului.
     pub volume_hud_at: Option<Instant>,
+    /// Cât e mutat sunetul față de imagine, în milisecunde (`player_audio_delay.rs`).
+    pub audio_delay: i32,
+    /// Când s-a schimbat decalajul, pentru mesajul din mijloc.
+    pub audio_hud_at: Option<Instant>,
     /// Imaginea mărită până dispar benzile negre; vezi `player_fill.rs`.
     pub fill: bool,
     pub stats: bool,
@@ -106,6 +110,8 @@ impl PlayerState {
             volume_opened: 0,
             volume_tapped_at: None,
             volume_hud_at: None,
+            audio_delay: 0,
+            audio_hud_at: None,
             fill: false,
             stats: false,
             episodes: false,

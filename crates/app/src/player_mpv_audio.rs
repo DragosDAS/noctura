@@ -6,6 +6,7 @@ use std::ffi::{CStr, c_char, c_void};
 use std::ptr;
 
 use crate::audio_commentary::better_track;
+use crate::audio_delay::mpv_seconds;
 use crate::lang::{current, tr};
 use crate::lang_audio::audio_codes;
 use crate::player_mpv::Video;
@@ -43,6 +44,12 @@ impl Video {
 
     pub fn choose_audio(&self, id: i64) {
         self.set("aid", &id.to_string());
+    }
+
+    /// Decalajul sunetului, în milisecunde; mpv îl vrea în secunde, pozitiv când
+    /// sunetul trebuie să vină mai târziu (`audio_delay.rs`).
+    pub fn delay_audio(&self, ms: i32) {
+        self.set("audio-delay", &mpv_seconds(ms));
     }
 
     /// Dacă mpv a pornit pe o pistă cu comentariu, trece pe sunetul filmului

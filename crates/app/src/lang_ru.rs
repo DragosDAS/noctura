@@ -582,6 +582,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Portugheză (Brazilia)", "Португальский (Бразилия)"),
     ("Volum {}%", "Громкость {}%"),
     ("Sunet oprit", "Звук выключен"),
+    ("Sincronizare (Ctrl+G / Ctrl+H)", "Синхронизация (Ctrl+G / Ctrl+H)"),
+    ("Decalaj sunet: {}", "Задержка звука: {}"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "Фильму нужно {nevoie} на диске, а свободно только {liber}. Выберите вариант поменьше (например, 1080p) или освободите место на диске.",

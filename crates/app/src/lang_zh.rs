@@ -531,6 +531,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Portugheză (Brazilia)", "葡萄牙语（巴西）"),
     ("Volum {}%", "音量 {}%"),
     ("Sunet oprit", "已静音"),
+    ("Sincronizare (Ctrl+G / Ctrl+H)", "同步 (Ctrl+G / Ctrl+H)"),
+    ("Decalaj sunet: {}", "音频延迟：{}"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "这部电影需要 {nevoie} 的磁盘空间，但只有 {liber} 可用。请选择较小的版本（例如 1080p）或腾出磁盘空间。",

@@ -2,7 +2,8 @@
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
 //! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Enter sare peste intro, Escape înapoi.
+//! Ctrl+G/Ctrl+H sunetul mai devreme/mai târziu, F ecran complet, Enter sare peste intro,
+//! Escape înapoi.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
@@ -15,12 +16,13 @@ use noctura_torrent::Stats;
 use crate::anim::fade;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
+use crate::player_audio_delay::audio_key;
 use crate::player_controls::bottom_bar;
 use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
-use crate::player_hud::{subs_hud, volume_hud};
+use crate::player_hud::{audio_delay_hud, subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
@@ -86,6 +88,7 @@ pub fn player_screen(
         .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
+        .child(audio_delay_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
         .child(finale_card(state, cx))
@@ -159,6 +162,12 @@ fn on_key(
         return;
     };
     player.wake();
+    // Înaintea literelor simple, ca G și H fără Ctrl să rămână ale subtitrării.
+    if let Some(step) = audio_key(&event.keystroke) {
+        player.shift_audio(step);
+        cx.notify();
+        return;
+    }
     match event.keystroke.key.as_str() {
         "space" => player.toggle_play(),
         "left" => player.skip(-10.),
