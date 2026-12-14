@@ -4,6 +4,7 @@
 
 use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
+use crate::versions_ask::Answer;
 
 // Varianta însăși e comună cu telefonul (`noctura-core`), ca alegerea din `pick`.
 pub use noctura_core::version::Version;
@@ -32,6 +33,13 @@ pub struct Versions {
     /// Lista întreagă se vede doar după „Altă sursă”; altfel ar fi zeci de rânduri
     /// de citit pentru o alegere pe care o face oricum aplicația.
     pub open: bool,
+    /// Răspunsurile venite până acum, câte unul de la fiecare add-on (`versions_ask.rs`).
+    pub answers: Vec<Answer>,
+    /// A venit primul răspuns cu variante, deci a pornit așteptarea celorlalte
+    /// (`versions_wait.rs`).
+    pub waiting_rest: bool,
+    /// Așteptarea s-a terminat: „Redă” pornește cu ce a venit, fără cele întârziate.
+    pub grace_over: bool,
 }
 
 /// Titlul cu varianta aleasă, gata de dat la `Noctura::play`; la un episod, playerul

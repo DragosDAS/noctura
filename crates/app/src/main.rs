@@ -275,6 +275,7 @@ mod noctura_shortcuts;
 mod noctura_source_switch;
 mod noctura_speeds;
 mod noctura_streams;
+mod noctura_streams_arrive;
 mod noctura_studio_films;
 mod noctura_studios;
 mod noctura_subs;
@@ -606,6 +607,11 @@ mod version_look_put;
 mod version_look_tests;
 mod versions;
 mod versions_ask;
+#[cfg(test)]
+mod versions_ask_tests;
+mod versions_wait;
+#[cfg(test)]
+mod versions_wait_tests;
 mod viewer;
 mod viewer_list;
 mod viewer_path;

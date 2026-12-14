@@ -48,18 +48,27 @@ impl Noctura {
         });
     }
 
-    /// Din `streams_ready`: fără nicio variantă, fereastra de detalii rămâne
-    /// deschisă, ca omul să vadă că nu s-a găsit nimic.
+    /// Din `refresh_versions` și `meta_ready`, cu „Redă” apăsat înainte să fie gata
+    /// totul. Fără nicio variantă, fereastra de detalii rămâne deschisă, ca omul să
+    /// vadă că nu s-a găsit nimic.
     pub fn play_details_soon(&mut self, cx: &mut Context<Self>) {
         let Some(state) = &mut self.details else {
             return;
         };
+        if state.play_soon.is_none() {
+            return;
+        }
+        // Fără nicio variantă încă, „Redă” rămâne în așteptare; dacă și căutarea
+        // s-a terminat goală, n-are ce mai aștepta (detaliile spun de ce).
+        if state.versions.list.is_empty() {
+            if state.details.loaded && !state.versions.loading {
+                state.play_soon = None;
+            }
+            return;
+        }
         let Some(handle) = state.play_soon.take() else {
             return;
         };
-        if state.versions.list.is_empty() {
-            return;
-        }
         in_window(handle, cx, |noctura, window, cx| {
             noctura.play_details(window, cx)
         });

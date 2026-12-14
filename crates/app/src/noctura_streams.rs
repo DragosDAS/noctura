@@ -1,17 +1,19 @@
-//! Variantele de redare ca parte din `Noctura`: după metadate (care spun id-ul IMDb
-//! și episoadele), întrebăm add-on-urile pornite care dau stream-uri pentru acel
-//! tip și id. Fiecare add-on răspunde pe runtime-ul din `web.rs`; un add-on care
-//! nu răspunde nu le oprește pe celelalte.
+//! Variantele de redare ca parte din `Noctura`: întrebăm add-on-urile pornite care
+//! dau stream-uri pentru tipul și id-ul titlului. Un film din add-on-uri le cere de
+//! cum se deschide fereastra, odată cu metadatele, fiindcă id-ul lui e deja știut;
+//! un serial abia după metadate, care spun episoadele. Fiecare add-on răspunde pe
+//! runtime-ul din `web.rs`, iar răspunsurile intră în listă pe rând
+//! (`noctura_streams_arrive.rs`); un add-on care nu răspunde nu le oprește pe celelalte.
 
-use futures::channel::oneshot;
+use futures::StreamExt;
+use futures::channel::{mpsc, oneshot};
 use gpui::Context;
 use noctura_addons::Addon;
 
+use crate::catalog::{Item, Origin};
 use crate::noctura::Noctura;
-use crate::noctura_dev_extra::extra_versions;
-use crate::pick_group::key;
 use crate::versions::Version;
-use crate::versions_ask::{ask_all, stream_target};
+use crate::versions_ask::{Answer, ask_all, ask_each, stream_target};
 
 impl Noctura {
     pub fn fetch_streams(&mut self, cx: &mut Context<Self>) {
@@ -35,16 +37,39 @@ impl Noctura {
         versions.filter = None;
         versions.extra = 0;
         versions.best = None;
-        let Some(receiver) = self.ask_streams(askers, kind, id.clone()) else {
+        versions.answers.clear();
+        versions.waiting_rest = false;
+        versions.grace_over = false;
+        let Some(mut answers) = self.ask_each_stream(askers, kind, id.clone()) else {
             return;
         };
         cx.spawn(async move |noctura, cx| {
-            let Ok(list) = receiver.await else {
-                return;
-            };
-            let _ = noctura.update(cx, |noctura, cx| noctura.streams_ready(id, list, cx));
+            while let Some(answer) = answers.next().await {
+                let id = id.clone();
+                let arrived =
+                    noctura.update(cx, |noctura, cx| noctura.stream_answer(id, answer, cx));
+                if arrived.is_err() {
+                    return;
+                }
+            }
+            let _ = noctura.update(cx, |noctura, cx| noctura.streams_done(id, cx));
         })
         .detach();
+    }
+
+    /// Ca `fetch_streams`, dar nu întreabă din nou pentru id-ul deja cerut: filmul
+    /// le-a cerut la deschidere, iar metadatele venite după nu schimbă ce se cere.
+    pub fn fetch_streams_once(&mut self, cx: &mut Context<Self>) {
+        let Some(state) = &self.details else {
+            return;
+        };
+        let target = stream_target(&state.details, state.episode);
+        if let Some((_, id)) = &target
+            && *id == state.versions.asked_for
+        {
+            return;
+        }
+        self.fetch_streams(cx);
     }
 
     /// Add-on-urile pornite care dau stream-uri pentru tipul și id-ul dat.
@@ -77,30 +102,30 @@ impl Noctura {
         Some(receiver)
     }
 
-    fn streams_ready(&mut self, id: String, mut list: Vec<Version>, cx: &mut Context<Self>) {
-        list.extend(extra_versions());
-        let chosen = self.chosen_key();
-        let Some(state) = &mut self.details else {
-            return;
-        };
-        if state.versions.asked_for != id {
-            return;
+    /// Întreabă add-on-urile pe runtime-ul web și dă răspunsurile pe rând, de cum vin.
+    fn ask_each_stream(
+        &self,
+        askers: Vec<Addon>,
+        kind: String,
+        id: String,
+    ) -> Option<mpsc::UnboundedReceiver<Answer>> {
+        let web = self.web.as_ref()?;
+        if askers.is_empty() {
+            return None;
         }
-        eprintln!(
-            "noctura: {} variante din add-on-uri pentru {id}",
-            list.len()
-        );
-        state.versions.list = list;
-        state.versions.chosen = chosen;
-        state.versions.loading = false;
-        let best = self
-            .ranked_versions()
-            .first()
-            .map(|best| key(&best.version.play));
-        if let Some(state) = &mut self.details {
-            state.versions.best = best;
-        }
-        self.play_details_soon(cx);
-        cx.notify();
+        let (answers, receiver) = mpsc::unbounded();
+        let http = web.http.clone();
+        web.runtime
+            .spawn(async move { ask_each(http, askers, kind, id, answers) });
+        Some(receiver)
+    }
+}
+
+/// Un film din add-on-uri: id-ul lui e tot ce trebuie pentru variante, deci nu
+/// așteaptă metadatele. Serialele au nevoie de episoade, deci le așteaptă.
+pub fn asks_early(item: &Item) -> bool {
+    match &item.origin {
+        Origin::Addon { kind } => kind.as_ref() == "movie",
+        Origin::Archive => false,
     }
 }

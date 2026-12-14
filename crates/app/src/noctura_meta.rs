@@ -78,10 +78,14 @@ impl Noctura {
             state.details.loaded = true;
             opened = true;
         }
-        // Abia metadatele spun id-ul IMDb și episoadele, deci variantele vin după ele.
+        // Abia metadatele spun episoadele (și id-ul IMDb al unui titlu de pe
+        // archive.org), deci variantele lor vin după ele. Un film din add-on-uri
+        // le-a cerut deja la deschidere (`asks_early`), iar „Redă” apăsat între timp
+        // aștepta doar detaliile.
         if opened {
             self.details_resume_episode();
-            self.fetch_streams(cx);
+            self.fetch_streams_once(cx);
+            self.play_details_soon(cx);
         }
         if let Some(meta) = &meta {
             self.note_meta(&id, meta);

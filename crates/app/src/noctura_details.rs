@@ -9,6 +9,7 @@ use crate::details::DetailsState;
 use crate::keep;
 use crate::my_list_disk;
 use crate::noctura::Noctura;
+use crate::noctura_streams::asks_early;
 
 impl Noctura {
     pub fn open_details(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
@@ -23,7 +24,12 @@ impl Noctura {
             .any(|kept| kept.as_str() == item.id.as_ref());
         self.details = Some(state);
         self.menu = None;
+        eprintln!("noctura: deschid detaliile {}", item.id);
         self.fetch_meta(&item, cx);
+        // Un film din add-on-uri își cere variantele odată cu detaliile, nu după ele.
+        if asks_early(&item) {
+            self.fetch_streams(cx);
+        }
         self.note_opened(&item);
         window.focus(&self.details_focus);
         cx.notify();
