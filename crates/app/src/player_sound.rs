@@ -1,10 +1,12 @@
 //! Sunetul playerului: mut, volumul și mesajul „Volum 60%” care apare scurt în
 //! mijlocul ecranului când volumul se schimbă de la tastatură. Mutul păstrează
-//! nivelul, ca la revenire sunetul să fie la fel de tare ca înainte.
+//! nivelul, ca la revenire sunetul să fie la fel de tare ca înainte. Volumul merge
+//! până la 150% (`volume_boost.rs`).
 
 use std::time::{Duration, Instant};
 
 use crate::player::PlayerState;
+use crate::volume_boost::{limited, remembered};
 
 /// Cât stă mesajul de volum pe ecran înainte să înceapă să se estompeze, și cât
 /// durează estomparea, în secunde.
@@ -27,8 +29,9 @@ pub fn hud_opacity(at: Option<Instant>) -> f32 {
 
 impl PlayerState {
     /// Sunetul filmului de dinainte (`Prefs::volume`), ca să nu pornească iar la 100%.
+    /// Niciodată peste 100%, chiar dacă cineva a scris altceva în `prefs.json`.
     pub fn use_sound(&mut self, volume: f32, muted: bool) {
-        self.volume = volume.clamp(0., 1.);
+        self.volume = remembered(volume);
         self.muted = muted;
         if let Some(video) = &self.video {
             video.set_volume(self.volume);
@@ -43,9 +46,10 @@ impl PlayerState {
         }
     }
 
-    /// Volumul nou, între 0 și 1. Cine schimbă volumul vrea să audă, deci scoate și mutul.
+    /// Volumul nou, între 0 și 1,5 (150%). Cine schimbă volumul vrea să audă, deci
+    /// scoate și mutul.
     pub fn set_volume(&mut self, volume: f32) {
-        self.volume = volume.clamp(0., 1.);
+        self.volume = limited(volume);
         if self.muted {
             self.toggle_mute();
         }
@@ -54,7 +58,7 @@ impl PlayerState {
         }
     }
 
-    /// Săgețile sus și jos: ±10%, cu mesajul din mijlocul ecranului.
+    /// Săgețile sus și jos: ±10%, până la 150%, cu mesajul din mijlocul ecranului.
     pub fn change_volume(&mut self, step: f32) {
         // Rotunjim la zeci, ca după un glisor tras de mână să ajungem tot la 60%, nu la 63%.
         let level = ((self.volume + step) * 10.).round() / 10.;

@@ -614,6 +614,9 @@ mod viewers_disk;
 mod viewers_state;
 #[cfg(test)]
 mod viewers_tests;
+mod volume_boost;
+#[cfg(test)]
+mod volume_boost_tests;
 mod vpn_auto;
 mod watched;
 mod web;

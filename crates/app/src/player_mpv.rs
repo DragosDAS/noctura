@@ -56,6 +56,8 @@ impl Video {
             set_option(mpv, "ytdl", "no");
             // Fără film, mpv așteaptă comanda `loadfile` în loc să se oprească.
             set_option(mpv, "idle", "yes");
+            // Volumul merge până la 150% (`volume_boost.rs`); din oficiu mpv se oprește la 130.
+            set_option(mpv, "volume-max", "150");
             // `NOCTURA_MPV_LOG=/cale/mpv.log`: jurnalul lui mpv, pentru o redare care
             // se oprește fără eroare (de exemplu doar pe un sistem). Doar la depanare.
             if let Ok(path) = std::env::var("NOCTURA_MPV_LOG") {
