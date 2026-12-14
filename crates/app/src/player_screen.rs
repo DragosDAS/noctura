@@ -23,6 +23,7 @@ use crate::player_finale::finale_card;
 use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
+use crate::player_picture::picture_panel;
 use crate::player_shield::{Shield, shield};
 use crate::player_skip::skip_button;
 use crate::player_sources_menu::sources_panel;
@@ -145,6 +146,9 @@ fn controls(
     }
     if state.speed_menu {
         layer = layer.child(speed_panel(state, cx));
+    }
+    if state.picture_menu {
+        layer = layer.child(picture_panel(state, cx));
     }
     layer
 }

@@ -327,6 +327,9 @@ mod photos_picture;
 mod photos_rights;
 mod photos_web;
 mod photos_words;
+mod picture_adjust;
+#[cfg(test)]
+mod picture_adjust_tests;
 mod player;
 mod player_audio_menu;
 mod player_buffer;
@@ -387,6 +390,7 @@ mod player_mpv_watch;
 mod player_next;
 mod player_next_button;
 mod player_notice;
+mod player_picture;
 mod player_playback;
 mod player_progress;
 mod player_percent;

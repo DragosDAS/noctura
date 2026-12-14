@@ -213,6 +213,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste intro", "跳过片头"),
     ("Sari peste rezumat", "跳过前情提要"),
     ("Viteza de redare", "播放速度"),
+    ("Imagine", "画面"),
+    ("Luminozitate", "亮度"),
+    ("Contrast", "对比度"),
     ("1× (normală)", "1×（正常）"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",

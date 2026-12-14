@@ -16,6 +16,7 @@ use crate::player_buttons::{button, fullscreen_button, player_button};
 use crate::player_episodes::episodes_button;
 use crate::player_fill::fill_button;
 use crate::player_next_button::next_button;
+use crate::player_picture::picture_button;
 use crate::player_progress::progress_row;
 use crate::player_sources_menu::sources_button;
 use crate::player_speed::speed_button;
@@ -113,6 +114,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
         false => row,
     };
     row.child(speed_button(state, cx))
+        .child(picture_button(state, cx))
         .child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fill_button(state, cx))

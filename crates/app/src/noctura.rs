@@ -20,6 +20,7 @@ use crate::noctura_hero::HeroState;
 use crate::noctura_home::HomeRow;
 use crate::photos::PhotosState;
 use crate::pick_group::Candidate;
+use crate::picture_adjust::Picture;
 use crate::player::PlayerState;
 use crate::prefs::Prefs;
 use crate::search::SearchState;
@@ -82,6 +83,9 @@ pub struct Noctura {
     pub series: SeriesState,
     /// Playerul deschis; `None` pe celelalte ecrane, ca filmul să nu ruleze în fundal.
     pub player: Option<PlayerState>,
+    /// Luminozitatea și contrastul care trec la episodul sau sursa care pornește
+    /// acum (`player_picture.rs`); orice alt film pornește cu imaginea lui.
+    pub picture_next: Option<Picture>,
     /// Motorul de torrent; `None` dacă n-a pornit. Atunci, în modul direct, „Redă”
     /// folosește linkuri directe; cu VPN sau proxy, playerul spune că protecția lipsește.
     pub torrents: Option<Engine>,
@@ -173,6 +177,7 @@ impl Noctura {
             photos: PhotosState::new(cx),
             series: SeriesState::new(cx),
             player: None,
+            picture_next: None,
             torrents: start_torrents(&cache_dir.path, &network),
             cache_dir,
             library: open_library(),

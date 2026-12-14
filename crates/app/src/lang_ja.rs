@@ -228,6 +228,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste intro", "イントロをスキップ"),
     ("Sari peste rezumat", "前回のあらすじをスキップ"),
     ("Viteza de redare", "再生速度"),
+    ("Imagine", "画質"),
+    ("Luminozitate", "明るさ"),
+    ("Contrast", "コントラスト"),
     ("1× (normală)", "1×（標準）"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",

@@ -32,6 +32,7 @@ impl PlayerState {
         self.subs_menu = false;
         self.sources_menu = false;
         self.speed_menu = false;
+        self.picture_menu = false;
     }
 }
 

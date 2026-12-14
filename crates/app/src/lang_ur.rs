@@ -225,6 +225,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste intro", "انٹرو چھوڑیں"),
     ("Sari peste rezumat", "خلاصہ چھوڑیں"),
     ("Viteza de redare", "پلے بیک کی رفتار"),
+    ("Imagine", "تصویر"),
+    ("Luminozitate", "چمک"),
+    ("Contrast", "کنٹراسٹ"),
     ("1× (normală)", "1× (عام)"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",

@@ -29,11 +29,14 @@ impl Noctura {
         };
         let item = with_version(&player.item, &version, player.item.episode.clone());
         let (sources, back_to, at) = (player.sources.clone(), player.back_to, player.position());
+        let picture = player.picture;
         eprintln!("noctura: altă sursă, de la {at:.0} s: {}", version.label);
         // Ca un click în detalii: rămâne alegerea omului, dacă nu e chiar a lui Noctura.
         self.remember_choice(Some(&version));
         // Sursa aleasă de mână nu mai intră în cursă cu celelalte.
         self.racers.clear();
+        // Același film: luminozitatea și contrastul reglate rămân (`player_picture.rs`).
+        self.picture_next = Some(picture);
         self.close_player(window);
         self.play(item, window, cx);
         if let Some(player) = &mut self.player {

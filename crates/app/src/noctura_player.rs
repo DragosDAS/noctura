@@ -25,6 +25,9 @@ impl Noctura {
         let mut player = PlayerState::open(item, back_to, cx);
         player.use_sound(self.prefs.volume, self.prefs.muted);
         use_fill(&mut player, self.prefs.fill);
+        if let Some(picture) = self.picture_next.take() {
+            player.set_picture(picture);
+        }
         if let Some(video) = &player.video {
             video.style_subtitles(self.prefs.subs_style, &self.prefs.subs_pro);
         }

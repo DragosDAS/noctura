@@ -228,6 +228,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste intro", "Saltar intro"),
     ("Sari peste rezumat", "Saltar resumen"),
     ("Viteza de redare", "Velocidad de reproducción"),
+    ("Imagine", "Imagen"),
+    ("Luminozitate", "Brillo"),
+    ("Contrast", "Contraste"),
     ("1× (normală)", "1× (normal)"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
