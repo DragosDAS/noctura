@@ -12,6 +12,7 @@ use crate::catalog::Item;
 use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
+use crate::player_tap::PendingTap;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
 use crate::versions::Version;
@@ -88,6 +89,8 @@ pub struct PlayerState {
     pub first_frame: bool,
     /// Cel mai mare procent de pornire arătat, ca cifra să nu dea înapoi.
     pub start_shown: f32,
+    /// Click pe film a cărui pauză încă așteaptă un eventual al doilea click (`player_tap.rs`).
+    pub tap: PendingTap,
 }
 
 impl PlayerState {
@@ -135,6 +138,7 @@ impl PlayerState {
             finale: Finale::default(),
             first_frame: false,
             start_shown: 0.,
+            tap: PendingTap::default(),
         }
     }
 }

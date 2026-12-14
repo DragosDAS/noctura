@@ -32,7 +32,7 @@ use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
 use crate::player_stats_link::connection;
 use crate::player_subs_menu::subs_panel;
-use crate::player_tap::{Tap, tap};
+use crate::player_tap::{Tap, tap, wait_for_second_click};
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::series_show::Show;
@@ -96,6 +96,7 @@ pub fn player_screen(
 }
 
 /// Click pe film: pauză sau pornire, ca în orice player; dublu-click: ecran complet.
+/// Pauza vine după `WAIT`, ca un dublu-click să n-o atingă (`player_tap.rs`).
 /// Comenzile de deasupra au `occlude`, ca un click pe un buton să nu ajungă și aici.
 fn video_layer(
     state: &mut PlayerState,
@@ -104,15 +105,20 @@ fn video_layer(
 ) -> Stateful<Div> {
     let click = cx.listener(|noctura, event: &ClickEvent, window, cx| {
         if let Some(player) = &mut noctura.player {
+            player.wake();
             match tap(event.click_count()) {
-                Tap::Play => player.toggle_play(),
+                Tap::Play => {
+                    let at = player.tap.hold();
+                    wait_for_second_click(at, cx);
+                }
                 Tap::FullScreen => {
-                    player.toggle_play();
+                    if player.tap.cancel() {
+                        player.toggle_play();
+                    }
                     window.toggle_fullscreen();
                 }
                 Tap::Nothing => {}
             }
-            player.wake();
         }
         cx.notify();
     });
