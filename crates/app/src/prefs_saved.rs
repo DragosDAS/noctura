@@ -44,6 +44,9 @@ pub struct Saved {
     /// 0.1.12, unde era oprit din oficiu și `"fill": false` ajunsese deja pe disc.
     #[serde(rename = "fill_screen")]
     pub fill: bool,
+    /// „Sunete puternice mai încet” în player (`night_sound.rs`); oprit din oficiu,
+    /// pentru că schimbă sunetul filmului.
+    pub night_sound: bool,
     /// Cheia gratuită a omului de pe subs.ro (`subsro.rs`); goală, subs.ro nu e întrebat.
     pub subsro_key: String,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
@@ -86,6 +89,7 @@ impl Default for Saved {
             volume: 1.,
             muted: false,
             fill: true,
+            night_sound: false,
             subsro_key: String::new(),
             subs_style: SubStyle::default(),
             subs_pro: SubPro::default(),
@@ -125,6 +129,7 @@ mod tests {
         // Un prefs.json de dinainte de volum pornește filmul la 100%, cu sunet.
         assert_eq!(saved.volume, 1.);
         assert!(!saved.muted);
+        assert!(!saved.night_sound);
     }
 
     #[test]

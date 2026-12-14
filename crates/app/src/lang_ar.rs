@@ -549,6 +549,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Portugheză (Brazilia)", "البرتغالية (البرازيل)"),
     ("Volum {}%", "مستوى الصوت {}%"),
     ("Sunet oprit", "الصوت مكتوم"),
+    ("Sunete puternice mai încet", "خفض الأصوات العالية"),
+    ("Exploziile mai încet, vocile mai tare", "انفجارات أخفض، وأصوات أعلى"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "يحتاج الفيلم إلى {nevoie} على القرص، لكن المساحة الحرة {liber} فقط. اختر نسخة أصغر (مثلًا 1080p) أو أفرغ بعض المساحة.",

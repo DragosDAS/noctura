@@ -65,6 +65,8 @@ pub struct Prefs {
     pub muted: bool,
     /// „Umple ecranul” în player (vezi `Saved::fill`).
     pub fill: bool,
+    /// „Sunete puternice mai încet” (vezi `Saved::night_sound`).
+    pub night_sound: bool,
     /// Cheia subs.ro (vezi `Saved::subsro_key`); pe ecran apar doar buline.
     pub subsro_key: TextField,
     pub subs_style: SubStyle,
@@ -111,6 +113,7 @@ impl Prefs {
             volume: saved.volume,
             muted: saved.muted,
             fill: saved.fill,
+            night_sound: saved.night_sound,
             subsro_key: TextField {
                 secret: true,
                 ..TextField::new(cx, &saved.subsro_key)

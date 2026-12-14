@@ -25,6 +25,10 @@ impl Noctura {
         let mut player = PlayerState::open(item, back_to, cx);
         player.use_sound(self.prefs.volume, self.prefs.muted);
         use_fill(&mut player, self.prefs.fill);
+        // Oprit e cum pornește mpv oricum; nu-i cerem să scoată un filtru pe care nu-l are.
+        if self.prefs.night_sound {
+            player.use_night_sound(true);
+        }
         if let Some(video) = &player.video {
             video.style_subtitles(self.prefs.subs_style, &self.prefs.subs_pro);
         }
@@ -57,6 +61,7 @@ impl Noctura {
         self.prefs.volume = player.volume;
         self.prefs.muted = player.muted;
         self.prefs.fill = player.fill;
+        self.prefs.night_sound = player.night_sound;
         // La fel limba subtitrării aleasă aici: următorul film pornește tot cu ea.
         if let Some(key) = player.subs.chosen.take() {
             self.prefs.subs_lang = key;

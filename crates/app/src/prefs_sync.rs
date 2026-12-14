@@ -45,6 +45,7 @@ impl Prefs {
             volume: self.volume,
             muted: self.muted,
             fill: self.fill,
+            night_sound: self.night_sound,
             subsro_key: self.subsro_key.text.trim().to_string(),
             subs_style: self.subs_style,
             subs_pro: self.subs_pro.clone(),

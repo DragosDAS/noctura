@@ -1,6 +1,6 @@
 //! Meniul de sunet și subtitrări din player: butonul din rândul de comenzi
-//! deschide un panou în dreapta cu limbile sosite și „Oprite” (și, alături,
-//! pistele audio, când sunt mai multe). Înainte butonul trecea pe rând prin
+//! deschide un panou în dreapta cu limbile sosite și „Oprite” și, alături,
+//! sunetul: pistele audio, când sunt mai multe, și „Sunete puternice mai încet”. Înainte butonul trecea pe rând prin
 //! limbi, iar ca să ajungi la a treia apăsai de trei ori fără să știi ce urmează. Aspectul subtitrărilor se alege în Setări (`settings_subtitles.rs`).
 
 use gpui::{
@@ -56,7 +56,7 @@ pub fn subs_panel(
         .bg(rgba(0x111626F2))
         .flex()
         .gap(px(12.));
-    // Fără mai multe piste audio, coloana sunetului lipsește.
+    // Fără film deschis, coloana sunetului lipsește.
     if let Some(audio) = audio_column(state, height, cx) {
         panel = panel
             .child(audio)
