@@ -10,6 +10,7 @@ use noctura_torrent::Opened;
 use crate::archive::{SOURCE, thumb_url};
 use crate::archive_picks::{all, item};
 use crate::catalog::{Art, Item, Origin, Watched};
+use crate::resume_rewind::rewound;
 use crate::viewer_path::viewer_path;
 
 /// Sursa serialelor din add-on-uri, în istoric.
@@ -93,11 +94,12 @@ pub fn remember(library: &Library, item: &Item, link: &str, opened: &Opened) -> 
     }
 }
 
-/// De unde pornește fișierul: unde ai rămas sau, după un film văzut până la capăt
-/// (ori niciodată pornit), de la început.
+/// De unde pornește fișierul: cu câteva secunde înainte de unde ai rămas
+/// (`resume_rewind.rs`) sau, după un film văzut până la capăt (ori niciodată
+/// pornit), de la început.
 pub fn start_at(library: &Library, file_id: i64) -> f64 {
     match library.file_progress(file_id) {
-        Ok(Some(progress)) if !progress.finished => progress.position_s,
+        Ok(Some(progress)) if !progress.finished => rewound(progress.position_s),
         Ok(_) => 0.,
         Err(error) => {
             eprintln!("noctura: nu pot citi poziția din istoric: {error:#}");
