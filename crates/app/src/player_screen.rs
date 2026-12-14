@@ -1,8 +1,9 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
-//! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Enter sare peste intro, Escape înapoi.
+//! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, Shift+←/→ capitolul de dinainte
+//! sau următor (`player_chapters.rs`), ↑/↓ volum ±10%, M mut, S subtitrări, F ecran
+//! complet, Enter sare peste intro, Escape înapoi.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
@@ -20,7 +21,7 @@ use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
-use crate::player_hud::{subs_hud, volume_hud};
+use crate::player_hud::{chapter_hud, subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
@@ -86,6 +87,7 @@ pub fn player_screen(
         .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
+        .child(chapter_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
         .child(finale_card(state, cx))
@@ -159,8 +161,12 @@ fn on_key(
         return;
     };
     player.wake();
+    let shift = event.keystroke.modifiers.shift;
     match event.keystroke.key.as_str() {
         "space" => player.toggle_play(),
+        // Înaintea săgeților simple, care altfel s-ar potrivi și cu Shift.
+        "left" if shift => player.previous_chapter(),
+        "right" if shift => player.next_chapter(),
         "left" => player.skip(-10.),
         "right" => player.skip(10.),
         "up" => player.change_volume(0.1),

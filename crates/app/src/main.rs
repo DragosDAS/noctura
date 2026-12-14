@@ -331,6 +331,7 @@ mod player;
 mod player_audio_menu;
 mod player_buffer;
 mod player_buttons;
+mod player_chapters;
 mod player_controls;
 mod player_cursor;
 mod player_episodes;

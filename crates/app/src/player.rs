@@ -12,6 +12,7 @@ use crate::catalog::Item;
 use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
+use crate::player_chapters::ChapterHud;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
 use crate::versions::Version;
@@ -40,6 +41,8 @@ pub struct PlayerState {
     pub volume_tapped_at: Option<Instant>,
     /// Când s-a schimbat sunetul de la tastatură, pentru mesajul din mijlocul ecranului.
     pub volume_hud_at: Option<Instant>,
+    /// Numele capitolului după Shift+←/→; vezi `player_chapters.rs`.
+    pub chapter_hud: ChapterHud,
     /// Imaginea mărită până dispar benzile negre; vezi `player_fill.rs`.
     pub fill: bool,
     pub stats: bool,
@@ -106,6 +109,7 @@ impl PlayerState {
             volume_opened: 0,
             volume_tapped_at: None,
             volume_hud_at: None,
+            chapter_hud: ChapterHud::default(),
             fill: false,
             stats: false,
             episodes: false,

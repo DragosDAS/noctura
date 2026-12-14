@@ -1,5 +1,6 @@
 //! Mesajele scurte din mijlocul ecranului: „Volum 60%” sau „Sunet oprit” când
-//! sunetul se schimbă de la tastatură, și limba subtitrării când o schimbi. Stau
+//! sunetul se schimbă de la tastatură, limba subtitrării când o schimbi și numele
+//! capitolului după Shift+←/→ (`player_chapters.rs`). Stau
 //! peste comenzi, ca să se vadă și când ele sunt ascunse, și dispar singure după
 //! aproximativ o secundă.
 
@@ -30,6 +31,16 @@ pub fn subs_hud(state: &PlayerState) -> Div {
         text,
         hud_opacity(state.subs.hud_at),
     )
+}
+
+pub fn chapter_hud(state: &PlayerState) -> Div {
+    let chapter = &state.chapter_hud;
+    let icon_name = match chapter.forward {
+        true => "player-forward",
+        false => "player-rewind",
+    };
+    let text = chapter.text.clone();
+    hud(state, icon_name, text, hud_opacity(chapter.at))
 }
 
 fn hud(state: &PlayerState, icon_name: &str, text: String, opacity: f32) -> Div {

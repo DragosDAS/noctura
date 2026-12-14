@@ -1,6 +1,7 @@
 //! Bara de progres a playerului, între timpul trecut și cel rămas. Pe lângă cât
 //! s-a vizionat (coral), arată și ce s-a descărcat deja (alb estompat): acolo se
-//! poate sări fără așteptare. Un click oriunde pe bară sare în acel punct.
+//! poate sări fără așteptare. Un click oriunde pe bară sare în acel punct. Unde
+//! filmul are capitole, bara are mici tăieturi la începutul lor (`player_chapters.rs`).
 
 use gpui::{
     Context, Div, InteractiveElement, MouseButton, MouseDownEvent, ParentElement, Styled, Window,
@@ -55,8 +56,24 @@ fn track(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     for (start, end) in state.buffered() {
         bar = bar.child(line(start, end).bg(rgba(0xFFFFFF80)));
     }
-    bar.child(line(0., played).bg(rgb(ACCENT)))
-        .child(knob(played))
+    bar = bar.child(line(0., played).bg(rgb(ACCENT)));
+    for mark in state.chapter_marks() {
+        bar = bar.child(chapter_mark(mark));
+    }
+    bar.child(knob(played))
+}
+
+/// O tăietură în linie la începutul unui capitol, ca pe YouTube: se vede și pe
+/// partea vizionată, și pe cea rămasă, fără să acopere bulina.
+fn chapter_mark(at: f32) -> Div {
+    div()
+        .absolute()
+        .top(px(8.))
+        .left(relative(at.clamp(0., 1.)))
+        .ml(px(-1.5))
+        .w(px(3.))
+        .h(px(4.))
+        .bg(rgba(0x000000B3))
 }
 
 /// O bucată din bară, de la `start` la `end` (fracțiuni din film).
