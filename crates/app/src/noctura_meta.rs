@@ -85,6 +85,7 @@ impl Noctura {
         if opened {
             self.details_resume_episode();
             self.fetch_streams_once(cx);
+            self.update_best();
             self.play_details_soon(cx);
         }
         if let Some(meta) = &meta {

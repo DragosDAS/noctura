@@ -235,6 +235,7 @@ mod noctura_history;
 mod noctura_home;
 mod noctura_home_search;
 mod noctura_ip_check;
+mod noctura_late_sources;
 mod noctura_meta;
 mod noctura_movie;
 mod noctura_movie_addon;
@@ -275,7 +276,9 @@ mod noctura_shortcuts;
 mod noctura_source_switch;
 mod noctura_speeds;
 mod noctura_streams;
+mod noctura_streams_ahead;
 mod noctura_streams_arrive;
+mod noctura_streams_cached;
 mod noctura_studio_films;
 mod noctura_studios;
 mod noctura_subs;
@@ -518,6 +521,15 @@ mod size_text;
 mod skeleton;
 mod stremio_cache;
 mod stremio_meta;
+mod streams_ahead;
+#[cfg(test)]
+mod streams_ahead_tests;
+mod streams_cache;
+#[cfg(test)]
+mod streams_cache_tests;
+mod streams_on_way;
+#[cfg(test)]
+mod streams_on_way_tests;
 mod studio_films;
 #[cfg(test)]
 mod studio_films_tests;

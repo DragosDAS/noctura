@@ -40,6 +40,9 @@ pub struct Versions {
     pub waiting_rest: bool,
     /// Așteptarea s-a terminat: „Redă” pornește cu ce a venit, fără cele întârziate.
     pub grace_over: bool,
+    /// Lista arătată e din memorie (`streams_cache.rs`); cererea de pe fundal o
+    /// înlocuiește doar când au răspuns toate add-on-urile.
+    pub cached: bool,
 }
 
 /// Titlul cu varianta aleasă, gata de dat la `Noctura::play`; la un episod, playerul

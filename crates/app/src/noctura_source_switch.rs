@@ -8,7 +8,7 @@ use crate::noctura::Noctura;
 use crate::versions::{Version, with_version};
 
 /// Câte surse încap în panoul din player; după primele, scorul scade mult oricum.
-const SHOWN: usize = 15;
+pub const SHOWN: usize = 15;
 
 impl Noctura {
     /// Cele mai bune surse ale titlului deschis în detalii, ca variante.

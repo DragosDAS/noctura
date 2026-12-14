@@ -76,6 +76,8 @@ impl Noctura {
             .as_ref()
             .and_then(|library| watched(library, id));
         self.hero.fresh = false;
+        // Filmul din imaginea mare e cel mai des pornit: variantele lui se cer de acum.
+        self.want_streams(&candidate.item, cx);
         self.featured = Some(Featured {
             item: candidate.item,
             kicker: candidate.kicker,

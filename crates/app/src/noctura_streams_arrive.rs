@@ -19,7 +19,7 @@ impl Noctura {
             return;
         };
         let versions = &mut state.versions;
-        if versions.asked_for != id {
+        if versions.asked_for != id || !versions.loading {
             return;
         }
         let found = answer.versions.len();
@@ -54,7 +54,7 @@ impl Noctura {
     }
 
     /// Lista, „Se caută…” și alegerea lui Noctura după `answered` răspunsuri.
-    fn refresh_versions(&mut self, answered: usize, cx: &mut Context<Self>) {
+    pub fn refresh_versions(&mut self, answered: usize, cx: &mut Context<Self>) {
         let Some(state) = &mut self.details else {
             return;
         };
@@ -70,6 +70,14 @@ impl Noctura {
                 versions.asked_for
             );
         }
+        self.update_best();
+        self.play_details_soon(cx);
+        cx.notify();
+    }
+
+    /// Varianta pe care o alege Noctura, arătată în detalii. Se calculează din nou și
+    /// când sosesc detaliile, fiindcă alegerea ține cont de durata filmului.
+    pub fn update_best(&mut self) {
         let best = self
             .ranked_versions()
             .first()
@@ -77,8 +85,6 @@ impl Noctura {
         if let Some(state) = &mut self.details {
             state.versions.best = best;
         }
-        self.play_details_soon(cx);
-        cx.notify();
     }
 
     /// După `GRACE`, „Redă” nu mai așteaptă add-on-urile care n-au răspuns.

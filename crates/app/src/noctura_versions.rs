@@ -50,10 +50,13 @@ impl Noctura {
         let item = with_version(&state.details.item, &version, episode.map(EpisodeRef::of));
         // Detaliile se închid odată cu intrarea în player, deci sursele se iau acum.
         let sources = self.player_sources();
+        // Add-on-urile care n-au răspuns încă își pun variantele în „Altă sursă”.
+        let late = self.late_sources(item.episode.clone());
         self.play(item, window, cx);
         if let Some(player) = &mut self.player {
             player.sources = sources;
         }
+        self.late = late;
     }
 }
 

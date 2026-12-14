@@ -4,6 +4,8 @@
 //! un serial abia după metadate, care spun episoadele. Fiecare add-on răspunde pe
 //! runtime-ul din `web.rs`, iar răspunsurile intră în listă pe rând
 //! (`noctura_streams_arrive.rs`); un add-on care nu răspunde nu le oprește pe celelalte.
+//! O listă adusă de curând vine din memorie, iar una deja cerută (dinainte, de
+//! exemplu) nu se cere a doua oară (`noctura_streams_cached.rs`).
 
 use futures::StreamExt;
 use futures::channel::{mpsc, oneshot};
@@ -12,6 +14,8 @@ use noctura_addons::Addon;
 
 use crate::catalog::{Item, Origin};
 use crate::noctura::Noctura;
+use crate::streams_ahead::Wish;
+use crate::streams_cache::cache_key;
 use crate::versions::Version;
 use crate::versions_ask::{Answer, ask_all, ask_each, stream_target};
 
@@ -24,6 +28,7 @@ impl Noctura {
             return;
         };
         let askers = self.stream_askers(&kind, &id);
+        let key = cache_key(&id, &askers);
         let preferred = self.preferred_quality();
         let Some(state) = &mut self.details else {
             return;
@@ -40,19 +45,52 @@ impl Noctura {
         versions.answers.clear();
         versions.waiting_rest = false;
         versions.grace_over = false;
+        versions.cached = false;
+        let wish = Wish {
+            key,
+            kind,
+            id,
+            askers,
+        };
+        if self.streams_from_cache(&wish, cx) || self.join_streams(&wish, cx) {
+            return;
+        }
+        self.ask_and_keep(wish, false, cx);
+    }
+
+    /// Întreabă add-on-urile; fiecare răspuns trece pe la `answer_arrived`, iar la
+    /// sfârșit toate intră în memorie. `ahead` e o cerere făcută dinainte, după care
+    /// poate pleca următoarea (`noctura_streams_ahead.rs`).
+    pub fn ask_and_keep(&mut self, wish: Wish, ahead: bool, cx: &mut Context<Self>) {
+        let Wish {
+            key,
+            kind,
+            id,
+            askers,
+        } = wish;
         let Some(mut answers) = self.ask_each_stream(askers, kind, id.clone()) else {
+            if ahead {
+                self.ahead_done(cx);
+            }
             return;
         };
+        self.stream_cache.on_the_way.start(&key);
         cx.spawn(async move |noctura, cx| {
             while let Some(answer) = answers.next().await {
-                let id = id.clone();
-                let arrived =
-                    noctura.update(cx, |noctura, cx| noctura.stream_answer(id, answer, cx));
+                let (key, id) = (key.clone(), id.clone());
+                let arrived = noctura.update(cx, |noctura, cx| {
+                    noctura.answer_arrived(&key, id, answer, cx)
+                });
                 if arrived.is_err() {
                     return;
                 }
             }
-            let _ = noctura.update(cx, |noctura, cx| noctura.streams_done(id, cx));
+            let _ = noctura.update(cx, |noctura, cx| {
+                noctura.answers_done(&key, id, cx);
+                if ahead {
+                    noctura.ahead_done(cx);
+                }
+            });
         })
         .detach();
     }
