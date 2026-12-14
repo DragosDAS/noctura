@@ -9,6 +9,7 @@ use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
 use crate::noctura::Noctura;
 use crate::series_next::is_current;
+use crate::start_log;
 use crate::versions::{Version, with_version};
 
 impl Noctura {
@@ -30,6 +31,7 @@ impl Noctura {
 
     /// `index` e poziția episodului în lista serialului deschis.
     pub fn play_episode(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        start_log::start(&format!("pornesc episodul {index}"));
         let Some(show) = &mut self.series.show else {
             return;
         };
@@ -84,7 +86,7 @@ impl Noctura {
         if let Some(show) = &mut self.series.show {
             show.asking = None;
         }
-        eprintln!("noctura: {} variante pentru episodul {index}", list.len());
+        start_log::log(&format!("{} variante pentru episodul {index}", list.len()));
         let Some(version) = list.iter().find(|version| version.playable()) else {
             self.episode_missing(index, cx);
             return;

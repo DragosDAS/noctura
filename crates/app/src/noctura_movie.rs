@@ -11,6 +11,7 @@ use noctura_torrent::{Pick, Route, Stats, Unprotected};
 use crate::archive::torrent_url;
 use crate::noctura::Noctura;
 use crate::player_video::direct_url;
+use crate::start_log;
 
 impl Noctura {
     /// Încarcă filmul titlului în playerul tocmai deschis: torrentul lui de pe
@@ -42,7 +43,7 @@ impl Noctura {
             return;
         };
         let link = torrent_url(&player.item.id);
-        eprintln!("noctura: pornesc torrentul {link}");
+        start_log::log(&format!("pornesc torrentul {link}"));
         let file = player.item.file.as_ref().map(|file| file.to_string());
         let answer = engine.open(&link, Pick::Largest(file));
         // Dacă între timp s-a ieșit din player, `visit` s-a schimbat și răspunsul se aruncă.

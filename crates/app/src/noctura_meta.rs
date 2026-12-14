@@ -10,6 +10,7 @@ use crate::catalog::{Item, Origin};
 use crate::cinemeta::NAME;
 use crate::lang::current;
 use crate::noctura::Noctura;
+use crate::start_log;
 use crate::title_meta::Meta;
 use crate::tmdb_local::localize;
 use crate::web_meta::{Ask, load_meta};
@@ -80,6 +81,7 @@ impl Noctura {
         }
         // Abia metadatele spun id-ul IMDb și episoadele, deci variantele vin după ele.
         if opened {
+            start_log::mark(&format!("metadatele au venit pentru {id}"));
             self.details_resume_episode();
             self.fetch_streams(cx);
         }

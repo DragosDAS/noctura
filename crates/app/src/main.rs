@@ -515,6 +515,9 @@ mod setup_welcome;
 mod setup_welcome_parts;
 mod size_text;
 mod skeleton;
+mod start_log;
+#[cfg(test)]
+mod start_log_tests;
 mod stremio_cache;
 mod stremio_meta;
 mod studio_films;

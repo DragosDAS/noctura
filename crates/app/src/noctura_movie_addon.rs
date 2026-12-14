@@ -11,6 +11,7 @@ use crate::catalog::Origin;
 use crate::episode_ref::EpisodeRef;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::start_log;
 
 impl Noctura {
     /// Pornește varianta aleasă a titlului din player. Întoarce `false` dacă titlul
@@ -62,7 +63,7 @@ impl Noctura {
             self.movie_failed(anyhow::anyhow!("motorul de torrent nu a pornit"));
             return;
         };
-        eprintln!("noctura: pornesc varianta din add-on {magnet}");
+        start_log::log(&format!("pornesc varianta din add-on {magnet}"));
         let answer = engine.open(&magnet, pick);
         // Ca la `load_movie`: dacă s-a ieșit din player între timp, răspunsul se aruncă.
         let visit = self.visit;
@@ -83,7 +84,7 @@ impl Noctura {
             self.movie_failed(Unprotected.into());
             return;
         }
-        eprintln!("noctura: pornesc linkul direct din add-on {url}");
+        start_log::log(&format!("pornesc linkul direct din add-on {url}"));
         let Some(player) = &mut self.player else {
             return;
         };

@@ -9,11 +9,13 @@ use crate::catalog::Item;
 use crate::noctura::{Noctura, Screen};
 use crate::player::PlayerState;
 use crate::player_video::Video;
+use crate::start_log;
 
 impl Noctura {
     /// Deschide playerul peste toată fereastra și pornește titlul. „Înapoi” duce
     /// la ecranul de unde s-a pornit.
     pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
+        start_log::start_unless_running(&format!("deschid playerul: {}", item.name));
         let back_to = self.screen;
         self.recheck_films_folder();
         let subtitles = self.subtitle_target(&item);

@@ -10,6 +10,7 @@ use noctura_addons::Addon;
 use crate::noctura::Noctura;
 use crate::noctura_dev_extra::extra_versions;
 use crate::pick_group::key;
+use crate::start_log;
 use crate::versions::Version;
 use crate::versions_ask::{ask_all, stream_target};
 
@@ -38,6 +39,7 @@ impl Noctura {
         let Some(receiver) = self.ask_streams(askers, kind, id.clone()) else {
             return;
         };
+        start_log::mark(&format!("cer variantele pentru {id}"));
         cx.spawn(async move |noctura, cx| {
             let Ok(list) = receiver.await else {
                 return;
@@ -86,10 +88,10 @@ impl Noctura {
         if state.versions.asked_for != id {
             return;
         }
-        eprintln!(
-            "noctura: {} variante din add-on-uri pentru {id}",
+        start_log::log(&format!(
+            "{} variante din add-on-uri pentru {id}",
             list.len()
-        );
+        ));
         state.versions.list = list;
         state.versions.chosen = chosen;
         state.versions.loading = false;

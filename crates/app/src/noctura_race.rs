@@ -21,6 +21,7 @@ use crate::noctura_movie_addon::torrent_pick;
 use crate::pick_group::Candidate;
 use crate::pick_text::quality;
 use crate::quality::step;
+use crate::start_log;
 
 /// Câți candidați intră în cursă: destui cât să ocolim un torrent mort, puțini
 /// cât să nu împărțim viteza între prea mulți.
@@ -67,7 +68,7 @@ impl Noctura {
                 sources.push(source);
             }
         }
-        eprintln!("noctura: cursă între {} candidați", sources.len());
+        start_log::log(&format!("cursă între {} candidați", sources.len()));
         let answer = engine.race(sources);
         // Ca la `load_movie`: dacă s-a ieșit din player între timp, răspunsul se aruncă.
         let visit = self.visit;
@@ -95,10 +96,10 @@ impl Noctura {
         };
         self.save_speeds(&racers, &won.measured);
         let winner = &racers[won.index].version;
-        eprintln!(
-            "noctura: cursa a câștigat-o [{}] {}",
+        start_log::log(&format!(
+            "cursa a câștigat-o [{}] {}",
             winner.addon, winner.label
-        );
+        ));
         let link = match &winner.play {
             Play::Torrent { magnet, .. } => magnet.clone(),
             _ => String::new(),

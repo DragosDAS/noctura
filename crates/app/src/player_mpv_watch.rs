@@ -9,6 +9,7 @@ use std::ffi::{CStr, c_char, c_int};
 use crate::player_mpv::Video;
 use crate::player_mpv_chapters::CHAPTER_LIST;
 use crate::player_mpv_ffi::*;
+use crate::start_log;
 
 /// Locul fiecărei proprietăți în `Values`, în ordinea din `WATCHED`.
 pub const TIME_POS: usize = 0;
@@ -72,10 +73,10 @@ impl Video {
             match event.event_id {
                 0 => return,
                 FILE_LOADED => {
-                    eprintln!("noctura: mpv a deschis filmul");
+                    start_log::log("mpv a deschis filmul");
                     self.avoid_commentary();
                 }
-                PLAYBACK_RESTART => eprintln!("noctura: mpv redă"),
+                PLAYBACK_RESTART => start_log::log("mpv redă"),
                 EVENT_PROPERTY_CHANGE => self.note_change(event),
                 _ => {}
             }

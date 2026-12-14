@@ -60,7 +60,12 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   - `lista de fișiere … după`: the metadata arrived;
   - `cursa la N s`: the race, once a second;
   - `playerul cere`: the player's requests;
-  - `mpv a deschis filmul` and `mpv redă`: mpv opened the film and started playing.
+  - `mpv a deschis filmul` and `mpv redă`: mpv opened the film and started playing;
+  - `primul cadru pe ecran`: the first frame was drawn.
+- During a start, the app's lines carry the seconds since the click on Play (or on
+  an episode, or since the player opened from a card), e.g. `[+2.41 s] mpv redă`
+  (`start_log.rs`). The clock stops at the first frame. The engine's own lines
+  (`noctura-torrent: …`) keep their durations (`după 1.7 s`) but have no clock.
 
 ## Disks without sparse files (HFS+)
 

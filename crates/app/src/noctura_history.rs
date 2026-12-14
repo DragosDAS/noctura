@@ -15,6 +15,7 @@ use noctura_torrent::Opened;
 use crate::catalog::Watched;
 use crate::history::{duration_of, remember, start_at, watched};
 use crate::noctura::Noctura;
+use crate::start_log;
 
 /// Cât de des se salvează poziția în timpul redării (PLAN.md, secțiunea 8).
 const SAVE_EVERY: Duration = Duration::from_secs(10);
@@ -50,7 +51,7 @@ impl Noctura {
             duration = player.duration();
         }
         // În terminal se vede de unde s-a reluat, ca reluarea să poată fi verificată.
-        eprintln!("noctura: {} pornește de la {start:.0} s", player.item.name);
+        start_log::log(&format!("{} pornește de la {start:.0} s", player.item.name));
         // La reluare mpv sare direct la poziție; motorul o cere din timp (`warm.rs`).
         if let Some(engine) = &self.torrents
             && start > 0.

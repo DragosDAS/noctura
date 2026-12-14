@@ -9,6 +9,7 @@ use gpui::{
 
 use crate::player::PlayerState;
 use crate::player_mpv_renderer::Frame;
+use crate::start_log;
 use crate::thumbs::{art_image, web_image};
 
 pub use crate::player_mpv::Video;
@@ -40,6 +41,9 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
         Some(video) => video.frame(window),
         None => None,
     };
+    if frame.is_some() && !state.first_frame {
+        start_log::finish("primul cadru pe ecran");
+    }
     if frame.is_some() {
         state.first_frame = true;
     }
