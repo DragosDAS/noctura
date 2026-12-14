@@ -62,6 +62,28 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   - `playerul cere`: the player's requests;
   - `mpv a deschis filmul` and `mpv redă`: mpv opened the film and started playing.
 
+## Metadata of magnets
+
+- librqbit resolves a magnet's metadata from peers on every `list_only`, before it
+  checks whether the torrent is already in the session. So every Play of a magnet
+  waited for the swarm, even for the same film a second time or a film fully on disk.
+- `metainfo.rs` keeps the `.torrent` of each magnet in `<cache>/.pieces`, next to
+  its `.bitv`, and `add_list.rs` lists from it (or from the torrent already in the
+  session) without peers. `pieces::forget` deletes both with the film.
+- The magnet's own `tr=` trackers are still added (`AddTorrentOptions::trackers`):
+  the kept file has only those of the first magnet.
+- Measured with Sintel, Direct route, 6 runs each, before and after interleaved
+  (December 2026); time from `engine.open` to the local URL:
+  - second open in the same session: 0.67 s median (0.66–1.05) → 0.00 s;
+  - after a restart with the whole film on disk: 0.42 s (0.38–0.98) → 0.00 s, and
+    a magnet whose trackers can't be reached no longer fails ("no known way to
+    resolve peers") — it plays from disk;
+  - after a restart with the film partly on disk: 0.37 s → 0.00 s to the URL, but
+    the first 2 MiB then took 0.72 s instead of 0.35 s, because the peers found
+    while resolving are no longer there to start from. To the first bytes it's
+    about even on a healthy swarm; the gain is the URL reaching mpv earlier and
+    not needing a peer that has the metadata.
+
 ## Disks without sparse files (HFS+)
 
 - HFS+, often found on external USB disks, has no sparse files. librqbit gives

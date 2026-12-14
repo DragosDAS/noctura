@@ -4,7 +4,7 @@
 
 use futures::channel::oneshot;
 
-use crate::add::list_files;
+use crate::add_list::list_files;
 use crate::engine::Engine;
 use crate::files::{is_video, list};
 use crate::guard::Unprotected;
@@ -35,7 +35,7 @@ async fn videos(shared: &Shared, source: &str) -> anyhow::Result<Vec<Video>> {
     if shared.guard.blocked() {
         return Err(Unprotected.into());
     }
-    let listed = list_files(&shared.session, source).await?;
+    let listed = list_files(shared, source).await?;
     let mut videos = Vec::new();
     for file in list(&listed.info) {
         if is_video(&file.name) {

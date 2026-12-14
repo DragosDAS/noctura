@@ -8,6 +8,7 @@
 //! `Engine`; tokio și librqbit rămân în acest crate.
 
 mod add;
+mod add_list;
 mod add_only;
 mod add_prepare;
 mod cache_pick;
@@ -26,6 +27,9 @@ mod guard;
 mod health;
 mod http;
 mod listing;
+mod metainfo;
+#[cfg(test)]
+mod metainfo_tests;
 mod network;
 mod pieces;
 mod proxy;

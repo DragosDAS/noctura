@@ -11,6 +11,7 @@ use crate::add_only::add_only;
 use crate::cache_scan::touch;
 use crate::files::TorrentFile;
 use crate::guard::Unprotected;
+use crate::metainfo::magnet_trackers;
 use crate::shared::Shared;
 use crate::source::wait_for_peers;
 use crate::space::check_room;
@@ -26,7 +27,9 @@ pub(crate) async fn prepare(
 ) -> anyhow::Result<Opened> {
     let webseed = web_address(&listed, film, source);
     let torrent = AddTorrent::from_bytes(listed.torrent_bytes);
-    let torrent = add_only(&shared.session, torrent, film.index, listed.seen_peers).await?;
+    let trackers = magnet_trackers(source);
+    let peers = listed.seen_peers;
+    let torrent = add_only(&shared.session, torrent, film.index, peers, trackers).await?;
     // Până la capăt, librqbit verifică ce există deja pe disc din descărcări vechi.
     torrent.wait_until_initialized().await?;
     if let Some(name) = shared.entry_of(&torrent) {

@@ -1,18 +1,16 @@
 //! Adaugă un torrent și pregătește filmul din el. Întâi citim doar lista de fișiere
-//! (`list_only`: pentru un link `.torrent` e o singură cerere HTTP, fără peers),
-//! alegem filmul, apoi adăugăm torrentul cerând doar acel fișier.
+//! (`add_list.rs`), alegem filmul, apoi adăugăm torrentul cerând doar acel fișier.
 //!
 //! Torrentul se adaugă pe pauză: librqbit verifică întâi ce e deja pe disc, iar noi
 //! aflăm cât mai lipsește din film. Doar dacă încape (vezi `space.rs`) pornește
 //! descărcarea; altfel rămâne pe pauză și playerul primește eroarea `NoSpace`.
 //! Cu kill switch-ul pornit și VPN-ul căzut, eroarea e `Unprotected`.
 
-use std::sync::Arc;
 use std::time::Instant;
 
 use anyhow::bail;
-use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session};
 
+use crate::add_list::list_files;
 use crate::add_prepare::prepare;
 use crate::episode_pick::pick_episode;
 use crate::files::{list, pick_index, pick_video};
@@ -51,7 +49,7 @@ pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<
         return Err(Unprotected.into());
     }
     let started = Instant::now();
-    let listed = list_files(&shared.session, source).await?;
+    let listed = list_files(shared, source).await?;
     // În jurnal, ca o pornire lentă să arate dacă a așteptat lista sau bucățile.
     eprintln!(
         "noctura-torrent: lista de fișiere {} după {:.1} s",
@@ -75,21 +73,4 @@ pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<
         release(shared.clone(), info_hash).await;
     }
     prepared
-}
-
-pub(crate) async fn list_files(
-    session: &Arc<Session>,
-    source: &str,
-) -> anyhow::Result<ListOnlyResponse> {
-    let only_list = AddTorrentOptions {
-        list_only: true,
-        ..Default::default()
-    };
-    match session
-        .add_torrent(AddTorrent::from_url(source), Some(only_list))
-        .await?
-    {
-        AddTorrentResponse::ListOnly(listed) => Ok(listed),
-        _ => bail!("librqbit nu a dat lista de fișiere pentru {source}"),
-    }
 }

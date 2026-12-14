@@ -13,16 +13,19 @@ use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ManagedTorrent
 /// episod din același torrent, sau același film a doua oară), doar adăugăm fișierul
 /// la cele alese; un torrent pus pe pauză la închiderea playerului rămâne așa.
 /// `peers` sunt cei găsiți cât am citit lista de fișiere: fără ei, torrentul nou
-/// ar aștepta din nou DHT-ul și trackerele ca să-i găsească.
+/// ar aștepta din nou DHT-ul și trackerele ca să-i găsească. `trackers` sunt cele
+/// din magnet: un `.torrent` păstrat (`metainfo.rs`) le are doar pe ale primului.
 pub(crate) async fn add_only(
     session: &Arc<Session>,
     torrent: AddTorrent<'_>,
     index: usize,
     peers: Vec<SocketAddr>,
+    trackers: Vec<String>,
 ) -> anyhow::Result<Arc<ManagedTorrent>> {
     let options = AddTorrentOptions {
         only_files: Some(vec![index]),
         initial_peers: Some(peers),
+        trackers: Some(trackers),
         // Fișierele stau în folderul nostru de cache: le refolosim, nu le refuzăm.
         overwrite: true,
         paused: true,
