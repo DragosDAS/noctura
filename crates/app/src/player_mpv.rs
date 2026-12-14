@@ -92,7 +92,14 @@ impl Video {
     /// pusă înainte de `loadfile`, face saltul înainte de primul cadru, deci merge și
     /// cu playerul pornit gol (`idle`), fără să așteptăm să se afle durata.
     pub fn load(&self, url: &str, start_s: f64) {
-        self.set("start", &format!("{start_s:.2}"));
+        // De la început, fără `start`: și „0” e un salt, iar la un MKV saltul citește
+        // întâi lista de salturi de la sfârșitul fișierului și abia apoi cere din nou
+        // începutul. „none” șterge și locul unui film reluat înainte în același player.
+        let start = match start_s > 0. {
+            true => format!("{start_s:.2}"),
+            false => "none".to_string(),
+        };
+        self.set("start", &start);
         // Pista audio după limbă, nu cea marcată implicită în fișier (`lang_audio.rs`).
         self.set("alang", audio_codes(current()));
         self.command(&["loadfile", url]);

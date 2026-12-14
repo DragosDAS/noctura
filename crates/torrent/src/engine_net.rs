@@ -2,6 +2,8 @@
 //! semnul din player) și oprirea motorului, ca aplicația să-l pornească din nou pe
 //! alt drum (alt mod ales în Setări, sau VPN-ul revenit după o cădere).
 
+use std::num::NonZeroU32;
+
 use crate::engine::Engine;
 use crate::guard::{Guard, Protection, Unprotected};
 use crate::health::interface_up;
@@ -19,6 +21,14 @@ impl Engine {
         let Engine { runtime, shared } = self;
         drop(shared);
         runtime.shutdown_background();
+    }
+
+    /// Limitează toată descărcarea la `bytes_per_s` (0 = fără limită). Doar pentru
+    /// măsurători (`examples/race.rs`): așa se vede o legătură lentă, la care cursa
+    /// durează mai mult, fără alt program și fără drepturi de administrator.
+    pub fn limit_download(&self, bytes_per_s: u32) {
+        let limit = NonZeroU32::new(bytes_per_s);
+        self.shared.session.ratelimits.set_download_bps(limit);
     }
 
     pub(crate) fn watch(&self, network: &Network) {

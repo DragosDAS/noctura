@@ -39,12 +39,45 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
 
 - MP4: the `moov` index. YTS files keep it at the start (about 4 MB for a 1.6 GB
   film); others, like Sintel, keep it at the end.
-- MKV from the start: only the beginning.
+- MKV from the start: only the beginning, as long as mpv's `start` option is unset.
+  `start=0` is a seek too: mpv then reads the cues at the end and asks for the
+  beginning again (three requests instead of one). `player_mpv.rs` sets
+  `start=none` for a start from zero.
 - MKV when resuming: the cues at the end first, then the resume position.
 - So the race prefetches the last 2 MiB of each candidate, and resuming prefetches
   the area around the saved position. Without that, resuming waits for three regions
   one after another. `start_need` adds that 2 MiB tail, so a candidate is not
   "ready" with only the tail.
+
+## Resuming after a race (December 2026)
+
+- Before, the race ran with no stream open, so each candidate fetched the first
+  piece, the last, then the start of the file in order. The area around the resume
+  point was asked for only after the race (`warm_at` in `start_movie`). On a slow
+  link the first frame waited for the race (up to 5 s), then for that area.
+- Now `Engine::race(sources, resume)` takes the resume point as a share of the film.
+  Each candidate, as it arrives, warms the first 2 MiB (the header) and the area
+  around that share (`resume_window`: 1/200 of the file, at least 8 MiB, the same
+  area `warm_at` uses). "Ready" still counts every new byte of the file, so the
+  winner is picked as before. A film started from zero races exactly as before.
+- Without the header warm, the two open streams pulled their pieces ahead of piece
+  0, and the header arrived 1–6 s after the race.
+- `warm_at` after the race skips an area the race is still fetching (`warming.rs`).
+- The race may pick another source than last time. That file had no position of
+  its own, so the film started from 0. `resume_point.rs` now falls back to the
+  title's last position for a film (not for episodes), and the race warms that.
+- `scripts/measure_resume.py` times a resume without the app: the race (the `race`
+  example), then the reads mpv makes for an MKV (header, last 2 MiB, 4 MiB at the
+  resume point). `new` warms during the race, `old` after it, like before.
+  `--limit-mib 3` limits the whole download to emulate a slow link.
+- Measured with resume at 50%, empty cache, 6 runs per variant, interleaved:
+  - Fast link, two Ubuntu ISO swarms (`--first-file`): the race ends on its first
+    lap (~1.5 s), so the warms barely start. Median 2.43 s → 2.55 s (2.19–3.02 s
+    → 2.32–3.15 s): the extra streams delay the last 2 MiB a little, within noise.
+  - 3 MiB/s, three CC films (Big Buck Bunny, Tears of Steel, Cosmos Laundromat):
+    the race lasts 5 s. Median 20.5 s → 18.6 s (old 9.6–22.5 s, new 8.4–22.1 s).
+    Both variants split into ~9 s and ~20 s runs: one slow piece at the resume
+    point decides it, and the warms don't change which peer holds it.
 
 ## Resuming a cached film after an app start
 

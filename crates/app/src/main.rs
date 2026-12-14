@@ -427,6 +427,9 @@ mod recommend_signals_tests;
 #[cfg(test)]
 mod recommend_tests;
 mod resources;
+mod resume_point;
+#[cfg(test)]
+mod resume_point_tests;
 mod rich_catalog;
 mod row;
 mod row_arrows;

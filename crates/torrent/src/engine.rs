@@ -64,6 +64,7 @@ impl Engine {
             port,
             guard,
             starting: Default::default(),
+            warming: Default::default(),
         };
         let engine = Engine { runtime, shared };
         engine.watch(network);

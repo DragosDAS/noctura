@@ -48,6 +48,9 @@ mod uses;
 #[cfg(test)]
 mod uses_tests;
 mod warm;
+#[cfg(test)]
+mod warm_tests;
+mod warming;
 mod watch;
 mod webseed;
 mod webseed_magnet;

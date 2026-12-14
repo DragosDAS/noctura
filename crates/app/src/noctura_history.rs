@@ -40,8 +40,8 @@ impl Noctura {
         {
             player.file_id = remember(library, &player.item, link, &opened);
             if let Some(file_id) = player.file_id {
-                start = start_at(library, file_id);
-                duration = duration_of(library, file_id);
+                start = start_at(library, file_id, &player.item);
+                duration = duration_of(library, file_id, &player.item);
             }
         }
         // După „Altă sursă” filmul continuă de unde era în sursa veche.
@@ -51,7 +51,8 @@ impl Noctura {
         }
         // În terminal se vede de unde s-a reluat, ca reluarea să poată fi verificată.
         eprintln!("noctura: {} pornește de la {start:.0} s", player.item.name);
-        // La reluare mpv sare direct la poziție; motorul o cere din timp (`warm.rs`).
+        // La reluare mpv sare direct la poziție; motorul o cere din timp (`warm.rs`),
+        // dacă n-a cerut-o deja cursa dintre surse.
         if let Some(engine) = &self.torrents
             && start > 0.
             && duration > 0.

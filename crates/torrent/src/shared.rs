@@ -16,6 +16,7 @@ use crate::guard::Guard;
 use crate::network::UPLOAD_LIMIT;
 use crate::starting::Starting;
 use crate::uses::{SharedUses, Uses};
+use crate::warming::Warming;
 use crate::webseed::WebSeeds;
 
 #[derive(Clone)]
@@ -30,6 +31,8 @@ pub struct Shared {
     pub guard: Guard,
     /// Cât a adus cursa din bufferul de pornire; vezi `starting.rs`.
     pub starting: Starting,
+    /// Bucățile de reluare cerute acum din timp; vezi `warming.rs`.
+    pub warming: Warming,
 }
 
 impl Shared {

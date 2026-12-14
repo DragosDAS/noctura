@@ -10,6 +10,7 @@ use noctura_torrent::Opened;
 use crate::archive::{SOURCE, thumb_url};
 use crate::archive_picks::{all, item};
 use crate::catalog::{Art, Item, Origin, Watched};
+use crate::resume_point::resume_progress;
 use crate::viewer_path::viewer_path;
 
 /// Sursa serialelor din add-on-uri, în istoric.
@@ -93,10 +94,10 @@ pub fn remember(library: &Library, item: &Item, link: &str, opened: &Opened) -> 
     }
 }
 
-/// De unde pornește fișierul: unde ai rămas sau, după un film văzut până la capăt
-/// (ori niciodată pornit), de la început.
-pub fn start_at(library: &Library, file_id: i64) -> f64 {
-    match library.file_progress(file_id) {
+/// De unde pornește fișierul: unde ai rămas (`resume_point.rs`) sau, după un film
+/// văzut până la capăt (ori niciodată pornit), de la început.
+pub fn start_at(library: &Library, file_id: i64, item: &Item) -> f64 {
+    match resume_progress(library, file_id, item) {
         Ok(Some(progress)) if !progress.finished => progress.position_s,
         Ok(_) => 0.,
         Err(error) => {
@@ -106,9 +107,9 @@ pub fn start_at(library: &Library, file_id: i64) -> f64 {
     }
 }
 
-/// Cât dura fișierul la ultima vizionare; 0 dacă n-a mai fost pornit.
-pub fn duration_of(library: &Library, file_id: i64) -> f64 {
-    match library.file_progress(file_id) {
+/// Cât dura filmul la ultima vizionare; 0 dacă n-a mai fost pornit.
+pub fn duration_of(library: &Library, file_id: i64, item: &Item) -> f64 {
+    match resume_progress(library, file_id, item) {
         Ok(Some(progress)) => progress.duration_s,
         _ => 0.,
     }

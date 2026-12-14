@@ -21,6 +21,7 @@ use crate::noctura_movie_addon::torrent_pick;
 use crate::pick_group::Candidate;
 use crate::pick_text::quality;
 use crate::quality::step;
+use crate::resume_point::resume_share;
 
 /// Câți candidați intră în cursă: destui cât să ocolim un torrent mort, puțini
 /// cât să nu împărțim viteza între prea mulți.
@@ -42,7 +43,11 @@ impl Noctura {
             // Pentru cea mai bună imagine, cursa e doar între variante de aceeași
             // calitate: altfel un 1080p rapid ar bate 4K-ul ales.
             let picture = self.prefs.goal == Goal::Picture;
-            if picture && racers.first().is_some_and(|first| step_of(first) != step_of(candidate)) {
+            if picture
+                && racers
+                    .first()
+                    .is_some_and(|first| step_of(first) != step_of(candidate))
+            {
                 continue;
             }
             if racers.len() < RACERS {
@@ -67,8 +72,20 @@ impl Noctura {
                 sources.push(source);
             }
         }
-        eprintln!("noctura: cursă între {} candidați", sources.len());
-        let answer = engine.race(sources);
+        // Un film început: candidații aduc din timp bucata de unde continuă (`race.rs`).
+        let resume = match &self.library {
+            Some(library) => resume_share(library, &player.item),
+            None => None,
+        };
+        match resume {
+            Some(share) => eprintln!(
+                "noctura: cursă între {} candidați, cu reluare de la {:.0}%",
+                sources.len(),
+                share * 100.
+            ),
+            None => eprintln!("noctura: cursă între {} candidați", sources.len()),
+        }
+        let answer = engine.race(sources, resume);
         // Ca la `load_movie`: dacă s-a ieșit din player între timp, răspunsul se aruncă.
         let visit = self.visit;
         cx.spawn(async move |noctura, cx| {
