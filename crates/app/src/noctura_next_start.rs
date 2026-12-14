@@ -44,8 +44,12 @@ impl Noctura {
         }
         // Prin fereastra serialului, ca la un click pe rând: un episod de la un
         // add-on are nevoie întâi de variante, iar rândul lui spune că se caută.
+        // Fereastra serialului închide playerul și, odată cu el, oprirea la ora de
+        // somn (`noctura_go.rs`); la episodul următor ea trebuie să continue.
+        let sleep = std::mem::take(&mut self.sleep);
         self.open_show(item, None, window, cx);
         self.play_episode(index, window, cx);
+        self.sleep = sleep;
         // Din player în player: fără ecranul serialului dedesubt cât apare noul
         // episod. Un episod de la un add-on pornește mai târziu, din fereastra
         // serialului, iar atunci trecerea de acolo e firească.

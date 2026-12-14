@@ -54,6 +54,8 @@ pub struct PlayerState {
     /// Viteza de redare și panoul ei (`player_speed.rs`); 1 e viteza normală.
     pub speed: f64,
     pub speed_menu: bool,
+    /// Panoul opririi la ora de somn (`player_sleep.rs`); oprirea însăși e în `Noctura`.
+    pub sleep_menu: bool,
     /// De unde pornește filmul după o schimbare de sursă: secunda la care ai rămas
     /// în cea veche, nu poziția din istoric a fișierului nou (`noctura_history.rs`).
     pub start_from: Option<f64>,
@@ -114,6 +116,7 @@ impl PlayerState {
             sources_menu: false,
             speed: 1.,
             speed_menu: false,
+            sleep_menu: false,
             start_from: None,
             back_to,
             focus: cx.focus_handle(),

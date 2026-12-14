@@ -220,6 +220,13 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste rezumat", "Skip recap"),
     ("Viteza de redare", "Playback speed"),
     ("1× (normală)", "1× (normal)"),
+    // Oprirea la ora de somn
+    ("Oprire automată", "Sleep timer"),
+    ("Oprit", "Off"),
+    ("{} min", "{} min"),
+    ("După episodul ăsta", "After this episode"),
+    ("Se oprește în {}", "Stops in {}"),
+    ("Se oprește la finalul episodului", "Stops at the end of this episode"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         "Series you started, the ones in My List, popular series from your add-ons and public-domain movie serials.",

@@ -214,6 +214,13 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste rezumat", "跳过前情提要"),
     ("Viteza de redare", "播放速度"),
     ("1× (normală)", "1×（正常）"),
+    // Oprirea la ora de somn
+    ("Oprire automată", "睡眠定时"),
+    ("Oprit", "关闭"),
+    ("{} min", "{} 分钟"),
+    ("După episodul ăsta", "本集播完后"),
+    ("Se oprește în {}", "{} 后停止"),
+    ("Se oprește la finalul episodului", "本集结束时停止"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         "你开始看的剧集、我的片单中的剧集、来自你的插件的热门剧集，以及公有领域的电影连续剧。",

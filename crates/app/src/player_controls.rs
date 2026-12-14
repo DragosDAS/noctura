@@ -1,6 +1,6 @@
 //! Partea de jos a playerului: bara de progres și rândul de comenzi (redă sau
-//! pauză, ±10 s, volum, titlul la mijloc, subtitrări, detalii stream, ecran
-//! complet), peste un gradient care întunecă josul filmului.
+//! pauză, ±10 s, volum, titlul la mijloc, viteza, oprirea la ora de somn, subtitrări,
+//! detalii stream, ecran complet), peste un gradient care întunecă josul filmului.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
@@ -17,14 +17,21 @@ use crate::player_episodes::episodes_button;
 use crate::player_fill::fill_button;
 use crate::player_next_button::next_button;
 use crate::player_progress::progress_row;
+use crate::player_sleep::sleep_button;
 use crate::player_sources_menu::sources_button;
 use crate::player_speed::speed_button;
 use crate::player_subs_menu::subs_button;
 use crate::player_volume::volume_control;
+use crate::sleep_timer::Sleep;
 use crate::theme::{ACCENT, TEXT};
 use crate::tmdb_titles::card_title;
 
-pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -> Div {
+pub fn bottom_bar(
+    state: &PlayerState,
+    sleep: &Sleep,
+    window: &Window,
+    cx: &mut Context<Noctura>,
+) -> Div {
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000E6), 0.),
@@ -49,11 +56,16 @@ pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Noctura
                 .flex_col()
                 .gap(px(14.))
                 .child(progress_row(state, cx))
-                .child(button_row(state, window, cx)),
+                .child(button_row(state, sleep, window, cx)),
         )
 }
 
-fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -> Div {
+fn button_row(
+    state: &PlayerState,
+    sleep: &Sleep,
+    window: &Window,
+    cx: &mut Context<Noctura>,
+) -> Div {
     let (play_icon, play_label) = match state.playing {
         true => ("player-pause", tr("Pauză (Spațiu)")),
         false => ("player-play", tr("Redă (Spațiu)")),
@@ -113,6 +125,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
         false => row,
     };
     row.child(speed_button(state, cx))
+        .child(sleep_button(state, sleep, cx))
         .child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fill_button(state, cx))

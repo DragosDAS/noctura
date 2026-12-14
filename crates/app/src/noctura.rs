@@ -26,6 +26,7 @@ use crate::search::SearchState;
 use crate::series::SeriesState;
 use crate::settings::SettingsState;
 use crate::setup::{SetupState, setup_done};
+use crate::sleep_timer::Sleep;
 use crate::viewers_state::ViewersState;
 use crate::web::Web;
 use crate::who_switch::use_last_viewer;
@@ -82,6 +83,8 @@ pub struct Noctura {
     pub series: SeriesState,
     /// Playerul deschis; `None` pe celelalte ecrane, ca filmul să nu ruleze în fundal.
     pub player: Option<PlayerState>,
+    /// Oprirea la ora de somn; ține peste schimbarea episodului (`sleep_timer.rs`).
+    pub sleep: Sleep,
     /// Motorul de torrent; `None` dacă n-a pornit. Atunci, în modul direct, „Redă”
     /// folosește linkuri directe; cu VPN sau proxy, playerul spune că protecția lipsește.
     pub torrents: Option<Engine>,
@@ -173,6 +176,7 @@ impl Noctura {
             photos: PhotosState::new(cx),
             series: SeriesState::new(cx),
             player: None,
+            sleep: Sleep::default(),
             torrents: start_torrents(&cache_dir.path, &network),
             cache_dir,
             library: open_library(),

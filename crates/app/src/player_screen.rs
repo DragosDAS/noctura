@@ -10,8 +10,6 @@ use gpui::{
     Window, div, rgb,
 };
 
-use noctura_torrent::Stats;
-
 use crate::anim::fade;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
@@ -25,6 +23,7 @@ use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
 use crate::player_skip::skip_button;
+use crate::player_sleep::sleep_panel;
 use crate::player_sources_menu::sources_panel;
 use crate::player_speed::speed_panel;
 use crate::player_spinner::spinner;
@@ -34,6 +33,7 @@ use crate::player_subs_menu::subs_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::series_show::Show;
+use crate::sleep_timer::Sleep;
 
 pub fn player_screen(
     noctura: &mut Noctura,
@@ -46,6 +46,7 @@ pub fn player_screen(
     let shield = shield(noctura);
     let link = connection(noctura);
     let show = noctura.series.show.as_ref();
+    let sleep = &noctura.sleep;
     let Some(state) = noctura.player.as_mut() else {
         return fade("player-empty", 0, div());
     };
@@ -57,6 +58,11 @@ pub fn player_screen(
     }
     state.lift_subtitles(state.controls_opacity() > 0.);
 
+    // Detaliile stream-ului se fac aici, unde sunt datele torrentului.
+    let stats = match state.stats {
+        true => Some(stats_panel(state, live, link, window)),
+        false => None,
+    };
     let wake = cx.listener(|noctura, _: &MouseMoveEvent, _, cx| {
         if let Some(player) = &mut noctura.player {
             player.wake();
@@ -83,7 +89,7 @@ pub fn player_screen(
         .child(video_layer(state, window, cx))
         .child(notice(state))
         .child(spinner(state, percent))
-        .child(controls(state, show, live, shield, link, window, cx))
+        .child(controls(state, show, sleep, stats, shield, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
         .child(skip_button(state, cx))
@@ -119,9 +125,9 @@ fn video_layer(
 fn controls(
     state: &PlayerState,
     show: Option<&Show>,
-    live: Option<Stats>,
+    sleep: &Sleep,
+    stats: Option<Div>,
     shield: Shield,
-    link: String,
     window: &Window,
     cx: &mut Context<Noctura>,
 ) -> Div {
@@ -130,9 +136,9 @@ fn controls(
         .size_full()
         .opacity(state.controls_opacity())
         .child(top_bar(shield, window, cx))
-        .child(bottom_bar(state, window, cx));
-    if state.stats {
-        layer = layer.child(stats_panel(state, live, link, window));
+        .child(bottom_bar(state, sleep, window, cx));
+    if let Some(stats) = stats {
+        layer = layer.child(stats);
     }
     if state.episodes {
         layer = layer.child(episodes_panel(state, show, window, cx));
@@ -145,6 +151,9 @@ fn controls(
     }
     if state.speed_menu {
         layer = layer.child(speed_panel(state, cx));
+    }
+    if state.sleep_menu {
+        layer = layer.child(sleep_panel(state, sleep, cx));
     }
     layer
 }

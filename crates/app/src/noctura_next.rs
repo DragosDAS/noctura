@@ -13,6 +13,7 @@ use crate::next_up::COUNTDOWN;
 use crate::noctura::Noctura;
 use crate::series_show::Show;
 use crate::series_words::episode_name;
+use crate::sleep_timer::SleepChoice;
 
 const TICK: Duration = Duration::from_secs(1);
 
@@ -43,6 +44,7 @@ impl Noctura {
         self.find_next(cx);
         self.note_finale();
         self.prefetch_next(cx);
+        self.sleep_tick(cx);
         self.count_down(window, cx);
         self.show_now_playing();
     }
@@ -102,6 +104,11 @@ impl Noctura {
             return;
         };
         if player.next.index.is_none() || player.next.cancelled {
+            return;
+        }
+        // „După episodul ăsta” (`sleep_timer.rs`): filmul se oprește la final, fără card.
+        if self.sleep.choice == SleepChoice::AfterEpisode {
+            player.next.countdown_from = None;
             return;
         }
         // Ca pe Netflix, de la genericul de final, dacă filmul are capitole.

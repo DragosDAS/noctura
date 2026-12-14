@@ -7,6 +7,7 @@ use gpui::{Context, Window};
 use crate::nav_menu::NavMenu;
 use crate::noctura::{Noctura, Screen};
 use crate::settings::SettingsTab;
+use crate::sleep_timer::Sleep;
 
 impl Noctura {
     /// Deschide alt ecran. Închide meniul și fereastra de detalii, ca noul ecran
@@ -24,6 +25,9 @@ impl Noctura {
         // Ieșirea din player închide filmul; `play` îl deschide după ce intră aici.
         if screen != Screen::Player {
             self.close_player(window);
+            // Oprirea la ora de somn ține de filmul care rulează; schimbarea
+            // episodului o păstrează (`noctura_next_start.rs`).
+            self.sleep = Sleep::default();
         }
         if screen == Screen::Search {
             window.focus(&self.search.query.focus);
