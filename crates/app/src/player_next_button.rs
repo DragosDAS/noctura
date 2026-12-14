@@ -11,6 +11,6 @@ use crate::theme::TEXT;
 
 pub fn next_button(cx: &mut Context<Noctura>) -> Stateful<Div> {
     let click = cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.start_next(window, cx));
-    let label = tr("Episodul următor").to_string();
+    let label = tr("Episodul următor (Shift+N)").to_string();
     button("player-next", "player-next", label, 28., TEXT).on_click(click)
 }

@@ -1,6 +1,7 @@
 //! Episodul de după cel pornit, în lista serialului: pentru cardul „Urmează” din
 //! player. Specialele (sezonul 0) stau la sfârșit și nu urmează după sezoane.
 //! După ultimul episod nu mai urmează nimic: atunci playerul arată outro-ul.
+//! Tot aici, episodul dinainte, pentru „Episodul anterior”.
 
 use crate::episode_ref::EpisodeRef;
 use crate::series_show::Show;
@@ -19,6 +20,24 @@ impl Show {
                 return None;
             }
             return Some(index + 1);
+        }
+        None
+    }
+
+    /// Indexul episodului dinainte; `None` la primul episod sau dacă nu-l găsim. Ca la
+    /// cel următor, nu trecem între specialele de la sfârșit și sezoanele obișnuite.
+    pub fn previous_index(&self, current: &EpisodeRef) -> Option<usize> {
+        let episodes = self.episodes();
+        for (index, episode) in episodes.iter().enumerate() {
+            if !is_current(current, episode) {
+                continue;
+            }
+            let before = index.checked_sub(1)?;
+            let special = episode.season == 0;
+            if (episodes[before].season == 0) != special {
+                return None;
+            }
+            return Some(before);
         }
         None
     }

@@ -214,6 +214,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Urmează", "A continuación"),
     ("Pornește în {} s", "Empieza en {} s"),
     ("Episodul următor", "Siguiente episodio"),
+    ("Episodul anterior (Shift+P)", "Episodio anterior (Mayús+P)"),
+    ("Episodul următor (Shift+N)", "Siguiente episodio (Mayús+N)"),
     ("Ai terminat serialul", "Has terminado la serie"),
     ("Ți-a plăcut?", "¿Te ha gustado?"),
     ("Mi-a plăcut", "Me ha gustado"),

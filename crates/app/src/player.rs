@@ -75,6 +75,9 @@ pub struct PlayerState {
     pub subs: Subs,
     /// Episodul următor dintr-un serial; vezi `next_up.rs`.
     pub next: NextUp,
+    /// Episodul dinainte, ca index în serialul din `Noctura::series`; `None` la primul
+    /// episod sau cât nu se știe (`noctura_previous.rs`).
+    pub previous: Option<usize>,
     /// Outro-ul de după ultimul episod al serialului; vezi `finale.rs`.
     pub finale: Finale,
     /// A apărut primul cadru; până atunci procentul de încărcare vine de la
@@ -124,6 +127,7 @@ impl PlayerState {
             still: None,
             subs: Subs::default(),
             next: NextUp::default(),
+            previous: None,
             finale: Finale::default(),
             first_frame: false,
             start_shown: 0.,

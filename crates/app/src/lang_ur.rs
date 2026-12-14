@@ -211,6 +211,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Urmează", "اگلا"),
     ("Pornește în {} s", "{} سیکنڈ میں شروع"),
     ("Episodul următor", "اگلی قسط"),
+    ("Episodul anterior (Shift+P)", "پچھلی قسط (Shift+P)"),
+    ("Episodul următor (Shift+N)", "اگلی قسط (Shift+N)"),
     ("Ai terminat serialul", "آپ نے سیریز مکمل کر لی"),
     ("Ți-a plăcut?", "کیا آپ کو پسند آئی؟"),
     ("Mi-a plăcut", "پسند آئی"),

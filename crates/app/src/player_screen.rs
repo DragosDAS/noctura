@@ -2,7 +2,8 @@
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
 //! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Enter sare peste intro, Escape înapoi.
+//! F ecran complet, Enter sare peste intro, Escape înapoi, Shift+P / Shift+N episodul
+//! anterior / următor (`player_previous.rs`).
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
@@ -23,6 +24,7 @@ use crate::player_finale::finale_card;
 use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
+use crate::player_previous::{EpisodeStep, episode_step};
 use crate::player_shield::{Shield, shield};
 use crate::player_skip::skip_button;
 use crate::player_sources_menu::sources_panel;
@@ -179,7 +181,11 @@ fn on_key(
         "escape" => noctura.leave_player(window, cx),
         // Ca pe celelalte ecrane și ca butonul B de pe gamepad: înapoi.
         "backspace" => noctura.leave_player(window, cx),
-        _ => return,
+        _ => match episode_step(&event.keystroke) {
+            Some(EpisodeStep::Previous) => noctura.start_previous(window, cx),
+            Some(EpisodeStep::Next) => noctura.start_next(window, cx),
+            None => return,
+        },
     }
     cx.notify();
 }
