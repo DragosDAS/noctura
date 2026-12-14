@@ -26,6 +26,8 @@ use crate::search::SearchState;
 use crate::series::SeriesState;
 use crate::settings::SettingsState;
 use crate::setup::{SetupState, setup_done};
+use crate::streams_ahead::Ahead;
+use crate::streams_cache::StreamCache;
 use crate::viewers_state::ViewersState;
 use crate::web::Web;
 use crate::who_switch::use_last_viewer;
@@ -58,6 +60,10 @@ pub struct Noctura {
     /// Titlul din imaginea mare; `None` până găsim unul cu poză mare (`noctura_hero.rs`).
     pub featured: Option<Featured>,
     pub hero: HeroState,
+    /// Variantele aduse de curând, pe titlu (`streams_cache.rs`).
+    pub stream_cache: StreamCache,
+    /// Cererile de variante făcute înainte de „Redă” (`streams_ahead.rs`).
+    pub ahead: Ahead,
     pub shelves: Vec<Shelf>,
     /// Rândul deschis pe pagina lui, copiat la deschidere (`noctura_row_page.rs`).
     pub row_page: Option<Shelf>,
@@ -154,6 +160,8 @@ impl Noctura {
             details_focus: cx.focus_handle(),
             featured: None,
             hero: HeroState::default(),
+            stream_cache: StreamCache::default(),
+            ahead: Ahead::default(),
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
             row_page: None,

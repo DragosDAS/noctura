@@ -3,8 +3,9 @@
 //! Titlul stă jos, cu anul și nota IMDb dedesubt.
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ObjectFit, ParentElement, Stateful, Styled,
-    StyledImage, div, linear_color_stop, linear_gradient, px, rgb, rgba,
+    ClickEvent, Context, Div, InteractiveElement, ObjectFit, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, StyledImage, div, linear_color_stop, linear_gradient, px,
+    rgb, rgba,
 };
 
 use crate::card_parts::{
@@ -57,6 +58,15 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
         );
     // Cât miniatura se descarcă, fundalul pulsează sub titlu (`skeleton.rs`);
     // una care n-a putut fi adusă lasă doar fundalul și titlul.
+    // Variantele filmului pe care mouse-ul stă o clipă se cer dinainte
+    // (`noctura_streams_ahead.rs`); unul început pornește din istoric, fără ele.
+    if !started {
+        let hovered = c.item.clone();
+        el =
+            el.on_hover(cx.listener(move |noctura, over: &bool, _, cx| {
+                noctura.card_hover(&hovered, *over, cx)
+            }));
+    }
     match card_image(&c.item.art) {
         Some(picture) => {
             el = el.child(

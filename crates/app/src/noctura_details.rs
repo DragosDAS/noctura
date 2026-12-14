@@ -23,6 +23,7 @@ impl Noctura {
             .any(|kept| kept.as_str() == item.id.as_ref());
         self.details = Some(state);
         self.menu = None;
+        eprintln!("noctura: deschid detaliile {}", item.id);
         self.fetch_meta(&item, cx);
         self.note_opened(&item);
         window.focus(&self.details_focus);
