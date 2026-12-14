@@ -6,6 +6,8 @@ use std::time::{Duration, Instant};
 
 use noctura_torrent::Opened;
 
+use crate::versions::Version;
+
 /// Cât așteaptă cardul „Urmează” până pornește singur episodul.
 pub const COUNTDOWN: Duration = Duration::from_secs(10);
 
@@ -20,6 +22,11 @@ pub struct NextUp {
     /// Fișierul următorului capitol, deschis în motor ca să se descarce dinainte.
     /// Fiecare `Opened` cere un `release`, ca la orice film.
     pub prefetch: Option<Opened>,
+    /// La un episod de la add-on: varianta al cărei torrent e în `prefetch`.
+    pub prefetched: Option<Version>,
+    /// La un episod de la add-on: variantele lui, cerute dinainte, ca la pornire
+    /// add-on-urile să nu mai fie întrebate (`noctura_next_addon.rs`).
+    pub versions: Vec<Version>,
     /// Am cerut deja fișierul (sau nu se poate cere), ca să nu-l cerem iar.
     pub asked: bool,
     /// Când a ajuns filmul la final; de atunci numără cardul.

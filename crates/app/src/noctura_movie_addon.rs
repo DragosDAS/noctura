@@ -5,12 +5,13 @@
 
 use gpui::Context;
 use noctura_addons::Play;
-use noctura_torrent::{Pick, Route, Unprotected};
+use noctura_torrent::{Opened, Pick, Route, Unprotected};
 
 use crate::catalog::Origin;
 use crate::episode_ref::EpisodeRef;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::pick_group::info_hash;
 
 impl Noctura {
     /// Pornește varianta aleasă a titlului din player. Întoarce `false` dacă titlul
@@ -38,6 +39,16 @@ impl Noctura {
                 filename,
             } => {
                 let pick = torrent_pick(file_idx, filename, player.item.episode.as_ref());
+                // Episodul deschis dinainte (`noctura_next_addon.rs`): mpv îl primește direct.
+                if let Some(opened) = self.take_handoff(&magnet) {
+                    eprintln!(
+                        "noctura: pornesc torrentul deschis dinainte {}",
+                        opened.info_hash
+                    );
+                    let visit = self.visit;
+                    self.movie_ready(visit, &magnet, Ok(opened), cx);
+                    return true;
+                }
                 // „Redă” a lăsat mai mulți candidați: îi pornim în cursă (`noctura_race.rs`).
                 match racers.len() >= 2 {
                     true => self.open_race(racers, cx),
@@ -55,6 +66,24 @@ impl Noctura {
             }
         }
         true
+    }
+
+    /// Torrentul predat de `start_ready`, dacă e chiar al acestui magnet. Altul nu
+    /// mai trebuie nimănui, deci îl eliberăm.
+    fn take_handoff(&mut self, magnet: &str) -> Option<Opened> {
+        let opened = self.handoff.take()?;
+        let wanted = info_hash(&Play::Torrent {
+            magnet: magnet.to_string(),
+            file_idx: None,
+            filename: None,
+        });
+        if wanted.as_deref() == Some(opened.info_hash.to_lowercase().as_str()) {
+            return Some(opened);
+        }
+        if let Some(engine) = &self.torrents {
+            engine.release(&opened.info_hash);
+        }
+        None
     }
 
     fn open_addon_torrent(&mut self, magnet: String, pick: Pick, cx: &mut Context<Self>) {

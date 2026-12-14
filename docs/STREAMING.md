@@ -80,6 +80,31 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   on screen, frozen, until the zero-fill was done. Now it goes away at once.
 - To check a disk, run `diskutil info <volume> | grep Personality`.
 
+## Series episodes from add-ons
+
+- An add-on episode is picked like a film: `pick::rank`, then the race between the
+  top torrents (`noctura_episode_start.rs`). Before, it started the first version
+  the add-ons listed.
+- Add-ons can list dead torrents first. One CC series on Torrentio has four fake
+  1080p entries (1–3 "seeders", 160 MB) above a healthy 720p season pack. The
+  first-version rule hung on them forever. The ranking puts them first too, but the
+  race lets the season pack win when one of the three candidates is alive. When all
+  three are dead the race still waits forever: `GIVE_UP` only counts candidates that
+  got their metadata.
+- The person's choice for the series and the previous episode's torrent (a season
+  pack) start alone, without a race (`episode_pick.rs`).
+- Near 90% of an add-on episode, the next one's streams are asked and its best
+  torrent is opened in the engine (`noctura_next_addon.rs`). A torrent that hasn't
+  opened after 15 s is replaced by the next candidate, so only one stays open.
+- At the switch, a prefetched torrent with the start buffer and the 2 MiB tail
+  (`ready_episode.rs`, the race's measure) goes straight to the player. Otherwise
+  the kept streams are ranked and raced, without asking the add-ons again.
+- `list_only` resolves a magnet from peers even when the torrent is already in the
+  session. For the next file of a playing season pack, that resolve often never
+  finished: the prefetch was handed over in only 3 of 10 runs. With each magnet's
+  metadata kept (PR #27) it was handed over in 5 of 5, and the next episode
+  played 0.14 s after the switch instead of about 4.4 s.
+
 ## UI performance
 
 - GPUI lays out every child on every frame. The Movies grid with ~740 cards

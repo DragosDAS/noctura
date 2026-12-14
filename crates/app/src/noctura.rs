@@ -5,7 +5,7 @@
 use gpui::{Context, FocusHandle, Window};
 use noctura_addons::Addon;
 use noctura_library::Library;
-use noctura_torrent::{Engine, Network, Protection, Usage};
+use noctura_torrent::{Engine, Network, Opened, Protection, Usage};
 
 use crate::cache_dir::{self, CacheDir};
 use crate::catalog::{Featured, Item, Shelf};
@@ -22,6 +22,7 @@ use crate::photos::PhotosState;
 use crate::pick_group::Candidate;
 use crate::player::PlayerState;
 use crate::prefs::Prefs;
+use crate::ready_episode::ReadyEpisode;
 use crate::search::SearchState;
 use crate::series::SeriesState;
 use crate::settings::SettingsState;
@@ -102,6 +103,12 @@ pub struct Noctura {
     /// Candidații lăsați de „Redă” pentru cursa filmului care pornește acum
     /// (`noctura_race.rs`); îi ia `load_addon_movie`, deci rămân aici doar o clipă.
     pub racers: Vec<Candidate>,
+    /// Episodul de la add-on cu variantele cerute dinainte, lăsat de `switch_episode`
+    /// pentru `play_episode`, în același apel (`ready_episode.rs`).
+    pub ready_episode: Option<ReadyEpisode>,
+    /// Torrentul deschis dinainte pentru episodul care pornește acum; îl ia
+    /// `load_addon_movie` în locul unei deschideri noi.
+    pub handoff: Option<Opened>,
     /// Ce titlu e în spatele fiecărui torrent pornit, după info hash (`noctura_downloads.rs`).
     pub torrent_titles: Vec<(String, Item)>,
     /// Numărul ultimei deschideri a meniului de descărcări.
@@ -182,6 +189,8 @@ impl Noctura {
             protection_seen: Protection::Direct,
             addons: Vec::new(),
             racers: Vec::new(),
+            ready_episode: None,
+            handoff: None,
             torrent_titles: Vec::new(),
             downloads_watch: 0,
             home_server: crate::home_server::HomeServer::new(cx),

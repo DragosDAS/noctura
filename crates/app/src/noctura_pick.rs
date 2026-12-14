@@ -8,6 +8,7 @@ use crate::details::DetailsState;
 use crate::noctura::Noctura;
 use crate::pick::{Wanted, rank};
 use crate::pick_group::Candidate;
+use crate::versions::Version;
 
 impl Noctura {
     /// Candidații buni ai titlului deschis, cel mai bun primul.
@@ -15,21 +16,28 @@ impl Noctura {
         let Some(state) = &self.details else {
             return Vec::new();
         };
+        self.rank_versions(&state.versions.list, runtime(state))
+    }
+
+    /// Candidații buni dintr-o listă de variante, cel mai bun primul. `minutes` e
+    /// durata filmului sau a episodului; o folosesc și episoadele pornite din
+    /// fereastra serialului (`noctura_episode_start.rs`), care n-au detalii deschise.
+    pub fn rank_versions(&self, list: &[Version], minutes: Option<u32>) -> Vec<Candidate> {
         let mut wanted = Wanted {
             quality: self.preferred_quality(),
-            minutes: runtime(state),
+            minutes,
             room: self.room_for_movie(),
             lang: crate::lang::current(),
             goal: self.prefs.goal,
             ..Wanted::default()
         };
         self.known_speeds(&mut wanted);
-        let mut ranked = rank(&state.versions.list, &wanted);
+        let mut ranked = rank(list, &wanted);
         // Nimic nu încape: le încercăm oricum, ca omul să afle de la mesajul de
         // disc plin cât loc îi trebuie, nu de la un „nu există variante”.
         if ranked.is_empty() {
             wanted.room = None;
-            ranked = rank(&state.versions.list, &wanted);
+            ranked = rank(list, &wanted);
         }
         ranked
     }

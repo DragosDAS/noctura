@@ -1,13 +1,14 @@
 //! Pe la 90% dintr-un capitol de pe archive.org, fișierul capitolului următor
 //! (din același torrent) intră în descărcare, ca „Urmează” să pornească fără
-//! așteptare. Doar el, nu tot serialul. Episoadele de la add-on-uri își află
-//! torrentul abia când îl cerem, deci la ele nu se poate dinainte.
+//! așteptare. Doar el, nu tot serialul. La un episod de la add-on, tot atunci îi
+//! cerem variantele și îl deschidem pe cel mai bun (`noctura_next_addon.rs`).
 
 use gpui::Context;
 use noctura_torrent::{Opened, Pick};
 
 use crate::archive::torrent_url;
 use crate::noctura::Noctura;
+use crate::versions::Version;
 
 /// Cât din episod trebuie să fi trecut.
 const NEAR_END: f64 = 0.9;
@@ -27,6 +28,7 @@ impl Noctura {
         player.next.asked = true;
         let id = player.item.id.to_string();
         if player.item.stream.is_some() {
+            self.prefetch_addon_next(index, cx);
             return;
         }
         let Some(file) = self.next_file(index) else {
@@ -42,7 +44,7 @@ impl Noctura {
             let Ok(Ok(opened)) = answer.await else {
                 return;
             };
-            let _ = noctura.update(cx, |noctura, _| noctura.prefetch_ready(visit, opened));
+            let _ = noctura.update(cx, |noctura, _| noctura.prefetch_ready(visit, opened, None));
         })
         .detach();
     }
@@ -52,12 +54,15 @@ impl Noctura {
         show.episodes().get(index)?.file.clone()
     }
 
-    /// Dacă între timp s-a ieșit din player, fișierul nu mai trebuie.
-    fn prefetch_ready(&mut self, visit: usize, opened: Opened) {
+    /// Dacă între timp s-a ieșit din player, fișierul nu mai trebuie. `version` e
+    /// varianta de la add-on a episodului, la archive.org `None`.
+    pub fn prefetch_ready(&mut self, visit: usize, opened: Opened, version: Option<Version>) {
         if self.visit == visit
             && let Some(player) = &mut self.player
+            && player.next.prefetch.is_none()
         {
             player.next.prefetch = Some(opened);
+            player.next.prefetched = version;
             return;
         }
         if let Some(engine) = &self.torrents {
